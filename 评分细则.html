@@ -1,0 +1,822 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SKY130 模拟版图评分细则</title><style>
+:root{--ink:#132f40;--txt:#284351;--muted:#566f7c;--line:#d6e3e6;--accent:#007168;--faint:#e9f5f2}
+*{box-sizing:border-box}
+html{scroll-padding-top:76px}
+body{margin:0;color:var(--txt);font:14px/1.63 "Segoe UI","Microsoft YaHei","Noto Sans SC",sans-serif;
+  background:#e9eff2;font-variant-numeric:tabular-nums;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+nav{display:flex;align-items:center;justify-content:center;gap:1.15em;background:var(--ink);position:sticky;top:0;z-index:3;
+  padding:11px 15px;box-shadow:0 2px 7px #0b253516}
+nav a{color:#daebef;padding:6px 1px 4px;font-size:14px;text-decoration:none;white-space:nowrap;border-bottom:2px solid transparent}
+nav a:hover,nav a.on{color:#78f1d1;border-color:#78f1d1}
+nav button{font:inherit;font-size:13px;white-space:nowrap;padding:6px 12px;border:0;border-radius:4px;color:#0a4945;background:#bcf2e3;cursor:pointer}
+main{padding:1px 0 30px}
+article{width:210mm;min-height:296.6mm;padding:10mm 15mm 9.8mm;margin:6mm auto;background:#fff;
+ display:flex;flex-direction:column;box-shadow:0 3px 22px #1b394617}
+.mast,footer,.hero,.banner{display:flex;align-items:center;justify-content:space-between}
+.mast,footer{font-size:12px;letter-spacing:.4px;color:var(--muted)}
+.mast{border-bottom:1px solid #b1c7cb;padding-bottom:11px;line-height:20px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:700}
+.sigil{width:15px;height:15px;display:inline-block;background:#fff;border:2px solid var(--accent);margin:0 4px 4px 0;box-shadow:4px 4px 0 -1px #fff,4px 4px 0 1px var(--accent)}
+footer{margin-top:auto;border-top:1px solid #c9d9de;padding-top:9px}
+footer strong{font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}
+.hero{margin:20px 0 9px;min-height:42px}
+h1,h2,h3,p,blockquote{margin:0}
+h1,h2{font-size:29px;line-height:1.35;letter-spacing:.45px;font-weight:700;color:var(--ink)}
+h3{font-size:17px;line-height:1.5;color:var(--ink);margin:20px 0 8px;display:flex;align-items:center;gap:10px;break-after:avoid}
+h3:before{content:"";display:block;width:4px;height:17px;background:var(--accent)}
+strong{color:var(--ink);font-weight:700}
+header b{font-size:15px;letter-spacing:0;font-weight:600;margin-left:5px}
+.points{font-size:33px;line-height:1.2;font-weight:700;color:var(--accent);white-space:nowrap}
+.points.bad{color:#ad3d31}
+.value{font-size:14px;font-weight:600;color:var(--accent);margin-left:auto}
+article a{color:#026a65;text-decoration:none;border-bottom:1px solid #b7d7d2}
+article a:hover{background:#def4ed}
+.lead{color:#4b6776;font-size:14px;line-height:1.7;margin:0 0 12px}
+.content{padding:0 0 16px}
+.content>p{margin:9px 0}
+.content>p:first-child{margin-top:0}
+.content>h3:first-child{margin-top:16px}
+table{width:100%;table-layout:fixed;border-spacing:0;border-collapse:collapse;margin:8px 0 11px}
+tr,blockquote{break-inside:avoid}
+th,td{padding:8px 10px;line-height:1.54;text-align:left;font-size:13.4px;vertical-align:middle;border-bottom:1px solid #d9e4e7}
+th{background:#eaf0f3;color:#2d5263;font-weight:600;line-height:1.4}
+td:first-child{font-weight:600;color:#163b4a}
+tr:nth-child(even) td{background:#f8fafb}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.num:last-child{font-weight:600;color:var(--accent)}
+blockquote{background:var(--faint);border-left:3px solid #199485;padding:12px 15px;font-size:13.6px;line-height:1.68;margin-top:16px;color:#244d4d}
+blockquote strong{color:#006f66}
+.bands{display:flex;gap:3px;margin:16px 0 20px}
+.bands a{background:#1a4659;color:#fff;text-decoration:none;flex:var(--w);padding:10px 0;border-bottom:0;text-align:center;white-space:nowrap;line-height:1.4;font-size:13px;font-weight:600}
+.bands a:nth-child(2){background:#24657a}.bands a:nth-child(3){background:#087368}.bands a:nth-child(4){background:#34635c}
+.bands a:hover{filter:brightness(1.12)}
+.bands b{margin-left:8px;font-size:16px}
+#page-1 .t1 td{padding-top:7px;padding-bottom:7px}
+#page-1 .t1 td[data-col="评分项"]{font-weight:600;color:#163b4a}
+#page-1 .t2 td:first-child,#page-7 .t2 td:first-child{font-weight:400;color:var(--txt)}
+#page-1 .t2 td,#page-4 td,#page-7 td,#page-8 td,#page-9 td{padding:7px 9px}
+#page-4 h3,#page-5 h3,#page-7 h3,#page-9 h3{margin-top:16px}
+#page-4 .t2 td,#page-4 .t3 td,#page-9 .t2 td{padding:6.5px 8px}
+#page-9 .t2 td.num{font-weight:500;color:var(--muted)}
+#page-1 .t1 td:nth-last-child(2){color:var(--accent);font-weight:700}
+#page-1 .t1 td.group{color:#17475b;background:#ecf4f5;border-right:2px solid white;text-align:center}
+#page-1 .t2 tbody tr:first-child strong{color:#ad3d31}
+#page-1 .t2 tbody tr:last-child strong{color:#007168}
+#page-4 .t2 td:nth-child(2),#page-4 .t3 td:nth-child(2),#page-5 .t1 td:nth-child(2){color:var(--accent);font-weight:600}
+#page-9 .t2 td:nth-child(3){font-weight:600;color:#425f6b}
+#page-9 .content>p:last-child{font-size:12px;color:var(--muted)}
+@media screen and (max-width:880px){
+nav{justify-content:flex-start;overflow-x:auto;gap:16px}
+article{width:calc(100% - 16px);margin:8px auto;padding:25px;min-height:auto}
+h1,h2{font-size:25px}.mast,footer{letter-spacing:0}
+}
+@media screen and (max-width:620px){
+article{padding:18px 14px}.mast,footer{font-size:10.5px}.brand{gap:5px}.sigil{transform:scale(.8)}
+.hero{margin-top:11px;gap:8px}h1,h2{font-size:21px}h3{font-size:16px}.points{font-size:25px}header b{font-size:13px}
+.bands{display:grid;grid-template-columns:1fr 1fr;gap:2px}.bands a{padding:7px 0}
+.bands b{font-size:14px}blockquote{padding:10px}
+table,tbody,tr,td{display:block;width:100%}colgroup,thead{display:none}
+tr{padding:7px 0;border-top:1px solid var(--line)}
+td,th.num,td.num{border:0!important;text-align:left;white-space:normal}
+td,#page-1 .t1 td{margin:0;padding:3px 6px;display:grid;grid-template-columns:29% 1fr;gap:9px;font-size:13.5px}
+td:before{content:attr(data-col);color:var(--muted);font-size:12px;font-weight:400}
+td:first-child{color:var(--accent)}#page-1 .t1 td.group{display:none}
+#page-1 .t1 tr:first-child td.group,#page-1 .t1 td.group{display:block;text-align:left;padding:6px 8px;margin:0 0 3px}
+#page-1 .t1 td.group:before{content:""}#page-1 .t1 td:last-child{font-size:13px}
+}
+@page{size:A4;margin:0}
+@media print{
+html,body{background:white;margin:0;padding:0}
+main{padding:0}
+article{width:210mm;min-height:296.6mm;margin:0;box-shadow:none;break-after:page}
+article:last-child{break-after:auto}nav{display:none}
+}
+</style></head>
+<body><nav aria-label="章节"><a href="#page-1">总表</a><a href="#page-2">验收</a><a href="#page-3">布局</a><a href="#page-4">匹配</a><a href="#page-5">信号走线</a><a href="#page-6">供电</a><a href="#page-7">防止刷分</a><a href="#page-8">工艺口径</a><a href="#page-9">评审接口</a><button onclick="window.print()">打印 / 存为 PDF</button></nav>
+<main><article id="page-1">
+<div class="mast"><div class="brand"><span class="sigil"></span>SKY130　模拟版图试评</div><span>版本 0.5　/　总表</span></div>
+<div class="body"><header class="hero"><h2>模拟版图评分细则</h2><div class="points">100<b>分</b></div></header><p class="lead">仅供同一工艺、网表、尺寸及约束下的版图诊断。跨摆位排名暂不开放。</p>
+<div class="content"><div class="bands"><a href="#page-3" style="--w:25">布局<b>25</b> 分</a><a href="#page-4" style="--w:25">匹配<b>25</b> 分</a><a href="#page-5" style="--w:35">信号走线<b>35</b> 分</a><a href="#page-6" style="--w:15">供电<b>15</b> 分</a></div><table class="t1"><colgroup><col style="width:12%"><col style="width:22%"><col style="width:10%"><col style="width:56%"></colgroup>
+<thead>
+<tr>
+<th>类别</th>
+<th>评分项</th>
+<th class="num">满分</th>
+<th>看什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-col="类别" class="group" rowspan="2">布局</td>
+<td data-col="评分项">模块面积</td>
+<td data-col="满分" class="num">20</td>
+<td data-col="看什么">实际制造图形占用的外框面积</td>
+</tr>
+<tr>
+
+<td data-col="评分项">不可复用空白</td>
+<td data-col="满分" class="num">5</td>
+<td data-col="看什么">既未占用、又无法从边缘进入的面积比例</td>
+</tr>
+<tr>
+<td data-col="类别" class="group" rowspan="3">匹配</td>
+<td data-col="评分项">器件排列</td>
+<td data-col="满分" class="num">10</td>
+<td data-col="看什么">位置、朝向、节距或质心误差</td>
+</tr>
+<tr>
+
+<td data-col="评分项">周边环境</td>
+<td data-col="满分" class="num">8</td>
+<td data-col="看什么">边界假管、保护环、井边界和邻近金属的差异</td>
+</tr>
+<tr>
+
+<td data-col="评分项">配对支路</td>
+<td data-col="满分" class="num">7</td>
+<td data-col="看什么">对应支路的长度、宽度、换层顺序和孔数差异</td>
+</tr>
+<tr>
+<td data-col="类别" class="group" rowspan="3">信号走线</td>
+<td data-col="评分项">绕行长度</td>
+<td data-col="满分" class="num">18</td>
+<td data-col="看什么">每个网络比可行参考多走了多远</td>
+</tr>
+<tr>
+
+<td data-col="评分项">换层与转弯</td>
+<td data-col="满分" class="num">9</td>
+<td data-col="看什么">多余的换层位置和直角转弯</td>
+</tr>
+<tr>
+
+<td data-col="评分项">接头质量</td>
+<td data-col="满分" class="num">8</td>
+<td data-col="看什么">无用线头、末端伸长和异常缩颈的位置数</td>
+</tr>
+<tr>
+<td data-col="类别" class="group" rowspan="2">供电</td>
+<td data-col="评分项">供电覆盖</td>
+<td data-col="满分" class="num">9</td>
+<td data-col="看什么">真正接到负载的供电带净宽或网格覆盖</td>
+</tr>
+<tr>
+
+<td data-col="评分项">最弱供电接口</td>
+<td data-col="满分" class="num">6</td>
+<td data-col="看什么">各级接口中，有效并联孔数达标率最低的一处</td>
+</tr>
+</tbody>
+</table>
+<h3>先判资格，再算分</h3>
+<p>从上到下逐行判断，以首个符合的条件为准。文件提交和两项工具检查均不加分。</p>
+<table class="t2"><colgroup><col style="width:62%"><col style="width:26%"><col style="width:12%"></colgroup>
+<thead>
+<tr>
+<th>情形</th>
+<th>正式结果</th>
+<th>排名</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-col="情形">截止时没有有效的 GDS 版图文件，或指定的设计规则检查（DRC）、网表一致性检查（LVS）任一项确认失败</td>
+<td data-col="正式结果"><strong>不合格，0 分</strong></td>
+<td data-col="排名">不参加</td>
+</tr>
+<tr>
+<td data-col="情形">上述检查尚无确定失败，但报告、输入版本或工具运行无法核实</td>
+<td data-col="正式结果"><strong>待核实，暂不计分</strong></td>
+<td data-col="排名">不参加</td>
+</tr>
+<tr>
+<td data-col="情形">三项均通过，但违反项目硬要求或关键指标超过允许的退化范围</td>
+<td data-col="正式结果"><strong>项目不合格，暂不计分</strong></td>
+<td data-col="排名">不参加</td>
+</tr>
+<tr>
+<td data-col="情形">仍有必测项缺证据、缺合法参考，或视觉检查待确认</td>
+<td data-col="正式结果"><strong>待核实，暂不计分</strong></td>
+<td data-col="排名">不参加</td>
+</tr>
+<tr>
+<td data-col="情形">前述要求全部满足，所有适用分项可独立复算</td>
+<td data-col="正式结果"><strong>合格，给出总分</strong></td>
+<td data-col="排名">同题比较</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>判定示例</strong>　网表完全匹配，但有一处未获豁免的设计规则违规，正式结果为 0 分。保留其余测量供定位。</p>
+</blockquote></div></div>
+<footer><span>SKY130A　/　实体版图几何质量</span><strong>01　/　09</strong></footer>
+</article>
+<article id="page-2">
+<div class="mast"><div class="brand"><span class="sigil"></span>SKY130　模拟版图试评</div><span>版本 0.5　/　验收</span></div>
+<div class="body"><header class="hero"><h2>逐项验收</h2></header><p class="lead">每项都要写清应查多少、实际查了多少、哪些失败、哪些未查。通过率须为 100%，失败和未查均须为 0。每处异常记录对象、坐标、实测值、限值和差额。</p>
+<div class="content"><h3>从摆放到布线</h3>
+<table class="t1"><colgroup><col style="width:18%"><col style="width:44%"><col style="width:38%"></colgroup>
+<thead>
+<tr>
+<th>环节</th>
+<th>怎么查</th>
+<th>通过条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-col="环节">布局规划</td>
+<td data-col="怎么查">按原理图逐组检查尺寸、实际并联数、朝向、间距、假管、井区、保护环和走线通道</td>
+<td data-col="通过条件">应有结构齐全。最小净距余量不小于 0，用途不明的空白为 0</td>
+</tr>
+<tr>
+<td data-col="环节">布线准备</td>
+<td data-col="怎么查">为每条汇聚线列出所属原理图器件、实际并联单元、全部端子、可用金属层和通道</td>
+<td data-col="通过条件">必需记录齐全。能用低层却无依据升级的线路为 0</td>
+</tr>
+<tr>
+<td data-col="环节">器件本地连接</td>
+<td data-col="怎么查">单独查看同一器件展开的全部并联单元。只保留本级导体，逐端子检查接触孔、过孔和两侧包围</td>
+<td data-col="通过条件">每组应接端子本地连通。缺孔和靠上一级补接的端子均为 0</td>
+</tr>
+<tr>
+<td data-col="环节">组内连接</td>
+<td data-col="怎么查">在每一个匹配组或功能组内，从已验收的器件端口追到指定组端口</td>
+<td data-col="通过条件">应接端口全可达。开路、短路、悬空和越界接入均为 0</td>
+</tr>
+<tr>
+<td data-col="环节">组间连接</td>
+<td data-col="怎么查">在组端口之间追踪每条信号、电源和地线，检查禁布区、方向和重复主干</td>
+<td data-col="通过条件">各跨组接口接通。跨网短接、违规跨层和非法交叠均为 0</td>
+</tr>
+<tr>
+<td data-col="环节">全版复核</td>
+<td data-col="怎么查">递归展开顶层及全部子单元，逐网重查。核对边缘引脚、过孔、金属、面积与供电</td>
+<td data-col="通过条件">每个网恰有一个独立连通分量。必检规则全部执行并通过</td>
+</tr>
+</tbody>
+</table>
+<h3>三类证据缺一不可</h3>
+<table class="t2"><colgroup><col style="width:21%"><col style="width:79%"></colgroup>
+<thead>
+<tr>
+<th>证据</th>
+<th>必须得到的结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-col="证据">设计与实物</td>
+<td data-col="必须得到的结果">顶层唯一。型号、沟道宽长、栅指数、实际并联数和端口全对。只写并联倍数或网络名不能证明实物存在或已经接通</td>
+</tr>
+<tr>
+<td data-col="证据">工具报告</td>
+<td data-col="必须得到的结果">同一份 GDS 运行指定规则。未豁免的违规、提取错误、未接通的必接端、错配端口与器件均为 0。必须解析原生报告</td>
+</tr>
+<tr>
+<td data-col="证据">全图复核</td>
+<td data-col="必须得到的结果">从当前 OA 版图回读生成全图，逐项确认器件与倍率、匹配与隔离、面积、走线、引脚与供电。五项全部签认，未解决问题为 0</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>例</strong>　某器件要求放置 6 个并联单元。即使 6 个单元的栅极同名，只要本地金属仅接通 5 个，就记 5/6，并列出漏接单元。后续总线恰好补通也不能代替本级验收。</p>
+</blockquote></div></div>
+<footer><span>SKY130A　/　实体版图几何质量</span><strong>02　/　09</strong></footer>
+</article>
+<article id="page-3">
+<div class="mast"><div class="brand"><span class="sigil"></span>SKY130　模拟版图试评</div><span>版本 0.5　/　布局</span></div>
+<div class="body"><header class="hero"><h2>布局</h2><div class="points">25<b>分</b></div></header><p class="lead">先检查面积利用率的项目下限，再给模块面积和不可复用空白打分。三者分别记录，不能相互抵消。</p>
+<div class="content"><h3>模块面积<span class="value">20 分</span></h3>
+<p><strong>测量</strong>　把全部制造图形按真实层次变换到顶层，取最小水平外包矩形。面积为宽乘高。记录宽、高、面积，以及相对基准缩减的比例。</p>
+<p><strong>计分</strong>　20 × 参考面积 ÷ 实测面积，最高 20 分。参考面积来自同一任务下独立验收合格的版图。没有合格基准仍可比较面积大小，正式分数留空。</p>
+<table class="t1"><colgroup><col style="width:25%"><col style="width:25%"><col style="width:25%"><col style="width:25%"></colgroup>
+<thead>
+<tr>
+<th class="num">参考面积</th>
+<th class="num">实测面积</th>
+<th class="num">面积变化</th>
+<th class="num">得分</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-col="参考面积" class="num">1,000 µm²</td>
+<td data-col="实测面积" class="num">900 µm²</td>
+<td data-col="面积变化" class="num">缩小 10%</td>
+<td data-col="得分" class="num">20.0</td>
+</tr>
+<tr>
+<td data-col="参考面积" class="num">1,000 µm²</td>
+<td data-col="实测面积" class="num">1,000 µm²</td>
+<td data-col="面积变化" class="num">无变化</td>
+<td data-col="得分" class="num">20.0</td>
+</tr>
+<tr>
+<td data-col="参考面积" class="num">1,000 µm²</td>
+<td data-col="实测面积" class="num">1,250 µm²</td>
+<td data-col="面积变化" class="num">增大 25%</td>
+<td data-col="得分" class="num">16.0</td>
+</tr>
+</tbody>
+</table>
+<p>面积项同分时，先比未舍入的实际面积，较小者优先。面积相同且堆叠方式一致时，再比功能器件投影并集所占比例，较高者优先。功能器件覆盖率不另加分。</p>
+<h3>不可复用空白<span class="value">5 分</span></h3>
+<p><strong>测量</strong>　评前固定可放入的小矩形尺寸、方向和入口边。从模块内部扣除必要器件、隔离区和走线通道，剩下的是自由区。矩形从边缘平移可达并覆盖的部分算可复用区。入口和移动路径都要留有正余量。</p>
+<p><strong>计分</strong>　不可复用比例 =（自由区面积 − 可复用面积）÷ 模块面积。比例不超过 1% 得 5 分，达到 10% 得 0 分，中间按直线扣分。比例为 5.5% 时得 2.5 分。</p>
+<blockquote>
+<p><strong>防止填空提分</strong>　面积为 100 µm² 的空腔，若唯一入口宽 1 µm，宽 3 µm 的矩形无法进入，整个空腔都算不可复用。事后加填充、加假管或改称“预留区”，不能把这块面积从考核中删掉。</p>
+</blockquote>
+<h3>利用率硬要求</h3>
+<table class="t2"><colgroup><col style="width:37%"><col style="width:42%"><col style="width:21%"></colgroup>
+<thead>
+<tr>
+<th>结构</th>
+<th class="num">多晶硅与有源区的投影并集 ÷ 模块面积</th>
+<th>判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-col="结构">两个或更多独立隔离域</td>
+<td data-col="多晶硅与有源区的投影并集 ÷ 模块面积" class="num">至少 40%</td>
+<td data-col="判定">低于下限即失败</td>
+</tr>
+<tr>
+<td data-col="结构">单保护环内的密集晶体管阵列</td>
+<td data-col="多晶硅与有源区的投影并集 ÷ 模块面积" class="num">至少 70%</td>
+<td data-col="判定">低于下限即失败</td>
+</tr>
+</tbody>
+</table>
+<p>按电路隔离需求预先选类。报下限、实测值与差额（百分点）。达标后仍须比较合法布局。</p></div></div>
+<footer><span>SKY130A　/　实体版图几何质量</span><strong>03　/　09</strong></footer>
+</article>
+<article id="page-4">
+<div class="mast"><div class="brand"><span class="sigil"></span>SKY130　模拟版图试评</div><span>版本 0.5　/　匹配</span></div>
+<div class="body"><header class="hero"><h2>器件匹配</h2><div class="points">25<b>分</b></div></header><p class="lead">评前确定配对、比例和允许的朝向，不得在看到结果后更换配对、镜像方向或删除最差一对。</p>
+<div class="content"><h3>器件排列<span class="value">10 分</span></h3>
+<p><strong>测量</strong>　位置符合率 = 位置和朝向都正确的单元数 ÷ 规定位置数。违反强制排列、单元尺寸或并联倍数要求，先判项目不合格。</p>
+<table class="t1"><colgroup><col style="width:18%"><col style="width:53%"><col style="width:15%"><col style="width:14%"></colgroup>
+<thead>
+<tr>
+<th>匹配方式</th>
+<th>取最差的一项误差</th>
+<th class="num">满分范围</th>
+<th class="num">零分起点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-col="匹配方式">共质心排列</td>
+<td data-col="取最差的一项误差">两支按单位数加权的质心在横、纵方向的距离，各除以对应方向的规定节距，取较大值</td>
+<td data-col="满分范围" class="num">≤ 1%</td>
+<td data-col="零分起点" class="num">≥ 25%</td>
+</tr>
+<tr>
+<td data-col="匹配方式">比例排列</td>
+<td data-col="取最差的一项误差">逐个指定间隔计算实际节距与规定节距之差的绝对值，除以规定节距，取最大值</td>
+<td data-col="满分范围" class="num">≤ 1%</td>
+<td data-col="零分起点" class="num">≥ 15%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>计分</strong>　每组得 10 × 位置符合率 × 误差得分率。误差从满分界限增加到零分界限时，得分率从 100% 均匀下降到 0%。各组等权平均。</p>
+<h3>周边环境<span class="value">8 分</span></h3>
+<table class="t2"><colgroup><col style="width:18%"><col style="width:9%"><col style="width:54%"><col style="width:19%"></colgroup>
+<thead>
+<tr>
+<th>检查项</th>
+<th class="num">分值</th>
+<th>量法</th>
+<th>满分到零分</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-col="检查项">边界假管</td>
+<td data-col="分值" class="num">2</td>
+<td data-col="量法">位置、类型、尺寸及安全偏置全对的边界占比</td>
+<td data-col="满分到零分">按符合率</td>
+</tr>
+<tr>
+<td data-col="检查项">保护环与井</td>
+<td data-col="分值" class="num">3</td>
+<td data-col="量法">各侧边界距离差的绝对值 ÷ 对应节距，取最大值</td>
+<td data-col="满分到零分">2% 至 25%</td>
+</tr>
+<tr>
+<td data-col="检查项">邻近金属</td>
+<td data-col="分值" class="num">3</td>
+<td data-col="量法">对齐后金属差异面积 ÷ 窗口面积，逐层逐类取最大值</td>
+<td data-col="满分到零分">2% 至 20%</td>
+</tr>
+</tbody>
+</table>
+<h3>配对支路<span class="value">7 分</span></h3>
+<p>从对应端子到公共汇合点，分层分段比较。分母在评前固定为正值，不随支路变长而变大。</p>
+<table class="t3"><colgroup><col style="width:18%"><col style="width:9%"><col style="width:54%"><col style="width:19%"></colgroup>
+<thead>
+<tr>
+<th>检查项</th>
+<th class="num">分值</th>
+<th>误差分子 ÷ 固定参考量</th>
+<th>满分到零分</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-col="检查项">长度</td>
+<td data-col="分值" class="num">3</td>
+<td data-col="误差分子 ÷ 固定参考量">各层最大长度差 ÷ 参考长度</td>
+<td data-col="满分到零分">5% 至 25%</td>
+</tr>
+<tr>
+<td data-col="检查项">宽度</td>
+<td data-col="分值" class="num">2</td>
+<td data-col="误差分子 ÷ 固定参考量">对应线段最大宽度差 ÷ 参考宽度</td>
+<td data-col="满分到零分">0% 至 20%</td>
+</tr>
+<tr>
+<td data-col="检查项">换层顺序</td>
+<td data-col="分值" class="num">1</td>
+<td data-col="误差分子 ÷ 固定参考量">对齐层序所需最少增删或替换次数 ÷ 参考次数</td>
+<td data-col="满分到零分">0% 至 100%</td>
+</tr>
+<tr>
+<td data-col="检查项">过孔数量</td>
+<td data-col="分值" class="num">1</td>
+<td data-col="误差分子 ÷ 固定参考量">对应层间最大孔数差 ÷ 参考孔数</td>
+<td data-col="满分到零分">0% 至 100%</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>组内汇总</strong>　采用 70% × 配对平均分 + 30% × 最差配对分。环境三项分别汇总再相加，支路先算每对总分再汇总。最后各组等权平均。</p>
+</blockquote></div></div>
+<footer><span>SKY130A　/　实体版图几何质量</span><strong>04　/　09</strong></footer>
+</article>
+<article id="page-5">
+<div class="mast"><div class="brand"><span class="sigil"></span>SKY130　模拟版图试评</div><span>版本 0.5　/　信号走线</span></div>
+<div class="body"><header class="hero"><h2>信号走线</h2><div class="points">35<b>分</b></div></header><p class="lead">逐网计分后加权平均。普通信号权重为 1，预定关键网权重为 2。电源和地另计。</p>
+<div class="content"><h3>绕行长度<span class="value">18 分</span></h3>
+<p><strong>测量</strong>　按网络和金属层合并重合中心线，共享主干只计一次。只扣除固定且不能改变的器件内部和引脚部分。没有必要新增走线的固定网由评审方在评前确认。</p>
+<table class="t1"><colgroup><col style="width:33%"><col style="width:10%"><col style="width:57%"></colgroup>
+<thead>
+<tr>
+<th>比较基准</th>
+<th class="num">分值</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-col="比较基准">当前摆放下的合法走法</td>
+<td data-col="分值" class="num">12</td>
+<td data-col="用途">保持器件、入口、障碍和通道不变，查看有多少绕路可避免</td>
+</tr>
+<tr>
+<td data-col="比较基准">同题共同使用的合格版图</td>
+<td data-col="分值" class="num">6</td>
+<td data-col="用途">所有候选使用同一参考长度，避免把器件拉远后容易获得高分</td>
+</tr>
+</tbody>
+</table>
+<p><strong>计分</strong>　每种基准分别计算超长率 = 实测长度 ÷ 参考长度 − 1，低于 0 按 0。超长率不超过 5% 得该项满分，达到 30% 得 0 分，中间按直线扣分。</p>
+<h3>换层与转弯<span class="value">9 分</span></h3>
+<p><strong>测量</strong>　每个实际位置、每对相邻层之间的过孔阵列计一次换层。合并共线分段后，统计同层直角转向。拆分路径、重复图元和分支点不重复计数。</p>
+<p><strong>计分</strong>　换层 5 分，转弯 4 分。各自算多余率 = 多余次数 ÷ 参考次数。参考次数为 0 时分母用 1。没有多余动作得满分，多余率达到 100% 得 0 分，中间按直线扣分。</p>
+<h3>接头质量<span class="value">8 分</span></h3>
+<p>对照真实端子、过孔包围、分支和引脚，检查无用线头、伸得过长的末端和异常宽窄变化。按网络、层、位置和根因去重。禁止出现的缩颈或包围不足先判不合格。</p>
+<p><strong>计分</strong>　8 ×（1 − 缺陷位置数 ÷ 参考接头数），最低 0 分。参考数为 0 时分母用 1。新增接头不减罚。</p>
+<h3>单网复算</h3>
+<table class="t2"><colgroup><col style="width:19%"><col style="width:21%"><col style="width:18%"><col style="width:31%"><col style="width:11%"></colgroup>
+<thead>
+<tr>
+<th>项目</th>
+<th>合法参考</th>
+<th>实测</th>
+<th>算法</th>
+<th class="num">得分</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-col="项目">绕行长度</td>
+<td data-col="合法参考">两种均为 100 µm</td>
+<td data-col="实测">115 µm</td>
+<td data-col="算法">18 ×（30% − 15%）÷ 25%</td>
+<td data-col="得分" class="num">10.8</td>
+</tr>
+<tr>
+<td data-col="项目">换层与转弯</td>
+<td data-col="合法参考">换层 2、转弯 4</td>
+<td data-col="实测">换层 2、转弯 5</td>
+<td data-col="算法">5 + 4 ×（1 − 1/4）</td>
+<td data-col="得分" class="num">8.0</td>
+</tr>
+<tr>
+<td data-col="项目">接头质量</td>
+<td data-col="合法参考">8 个接头</td>
+<td data-col="实测">1 处可扣分缺陷</td>
+<td data-col="算法">8 ×（1 − 1/8）</td>
+<td data-col="得分" class="num">7.0</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>单网合计 25.8 / 35 分</strong>　这是演算例。全模块还要纳入其余适用网络，按各网权重计算。</p>
+</blockquote></div></div>
+<footer><span>SKY130A　/　实体版图几何质量</span><strong>05　/　09</strong></footer>
+</article>
+<article id="page-6">
+<div class="mast"><div class="brand"><span class="sigil"></span>SKY130　模拟版图试评</div><span>版本 0.5　/　供电</span></div>
+<div class="body"><header class="hero"><h2>供电</h2><div class="points">15<b>分</b></div></header><p class="lead">先从原理图确定每条电源、地线和负载行，再为每个供电域选定直连或网格方式。只有真正接通必要负载的金属和孔能计分。</p>
+<div class="content"><h3>供电覆盖<span class="value">9 分</span></h3>
+<p>同一供电域只能选一种方式。达标率 = 实测值 ÷ 同一位置的合法参考值，最高 100%。参考值必须大于 0。各域先单独算分，再等权平均。</p>
+<table class="t1"><colgroup><col style="width:19%"><col style="width:46%"><col style="width:35%"></colgroup>
+<thead>
+<tr>
+<th>供电方式</th>
+<th>测量对象</th>
+<th>每域得分</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-col="供电方式">直连供电</td>
+<td data-col="测量对象">每个规定截面上，确实接到负载的第四层金属净宽。重叠部分只计一次</td>
+<td data-col="每域得分">9 × 各截面净宽达标率的平均值</td>
+</tr>
+<tr>
+<td data-col="供电方式">网格供电</td>
+<td data-col="测量对象">实际贯通的第三层供电条数，以及供电分区内有效金属的并集面积</td>
+<td data-col="每域得分">9 × 两种达标率的平均值</td>
+</tr>
+</tbody>
+</table>
+<p><strong>直连要求</strong>　选用本项目直连方案时，模块上、下边缘各有一条对应的电源带和地带。宽度取 6.0 µm、工艺下限和电流要求中的最大值，再向上取整到 0.1 µm。</p>
+<p><strong>过孔窗口</strong>　先求第二层与第四层金属的重叠区，扣除第三层异网导体及其安全间距。每块可用区域均由第三层金属完整承接，分别放满上下两级合法过孔。缺少必要重叠区必须回到布局规划处理。</p>
+<p><strong>网格要求</strong>　每条供电线必须贯通规定负载并接入同网主干。切成多段仍只计一条。未接通、超出允许分区或违反密度要求的金属不能增加得分。</p>
+<h3>最弱供电接口<span class="value">6 分</span></h3>
+<p><strong>测量</strong>　按供电域、负载行、相邻金属层对和孔型划分接口。只计同一接口内上下均接通、可以并联分流的实际孔。串联的两级不得相加。</p>
+<p><strong>计分</strong>　逐接口计算实际有效孔数 ÷ 该接口参考孔数，每个比例最高取 100%。全模块取最小值乘以 6。每处窗口还要独立满足满孔硬要求。</p>
+<table class="t2"><colgroup><col style="width:34%"><col style="width:23%"><col style="width:23%"><col style="width:20%"></colgroup>
+<thead>
+<tr>
+<th>接口示例</th>
+<th class="num">参考孔数</th>
+<th class="num">实际有效孔数</th>
+<th class="num">达标率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-col="接口示例">第二层至第三层</td>
+<td data-col="参考孔数" class="num">10</td>
+<td data-col="实际有效孔数" class="num">20</td>
+<td data-col="达标率" class="num">100%</td>
+</tr>
+<tr>
+<td data-col="接口示例">第三层至第四层</td>
+<td data-col="参考孔数" class="num">8</td>
+<td data-col="实际有效孔数" class="num">2</td>
+<td data-col="达标率" class="num">25%</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>最弱接口得 1.5 / 6 分</strong>　上一级富余的 10 个孔不能补给下一级。如果下一级还违反工艺或项目下限，整版仍不合格。</p>
+</blockquote></div></div>
+<footer><span>SKY130A　/　实体版图几何质量</span><strong>06　/　09</strong></footer>
+</article>
+<article id="page-7">
+<div class="mast"><div class="brand"><span class="sigil"></span>SKY130　模拟版图试评</div><span>版本 0.5　/　防止刷分</span></div>
+<div class="body"><header class="hero"><h2>防止刷分与复算</h2></header><p class="lead">评审方事先锁定对象、参考版和容差，独立提取几何和工具报告。候选只提交设计。</p>
+<div class="content"><h3>固定比较条件</h3>
+<table class="t1"><colgroup><col style="width:24%"><col style="width:76%"></colgroup>
+<thead>
+<tr>
+<th>评前确定</th>
+<th>具体要求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-col="评前确定">输入与对象</td>
+<td data-col="具体要求">固定工艺版本、网表、顶层、端口顺序、衬底、器件参数、匹配关系、必要假管、井区、负载、关键网、测量窗口与豁免项。逐个核对身份和数量</td>
+</tr>
+<tr>
+<td data-col="评前确定">合法参考</td>
+<td data-col="具体要求">面积、信号和供电均须有独立、完整且合规的参考。使用同一版规划器、预算和随机种子，或统一使用已审核的存档参考。两类参考分开排名</td>
+</tr>
+<tr>
+<td data-col="评前确定">同一条参考走线</td>
+<td data-col="具体要求">固定接入点、走线通道和禁布区。先满足全部约束，再按长度、换层数、转弯数和固定顺序选取。长度、换层、转弯、接头数来自同一个方案</td>
+</tr>
+<tr>
+<td data-col="评前确定">关键质量下限</td>
+<td data-col="具体要求">事先明确比较方向、限值和容差，默认允许退化量为 0。更新已验收版时还要与现行版比较。质量下限与满分参考须分开记录</td>
+</tr>
+</tbody>
+</table>
+<h3>哪些做法不能提高成绩</h3>
+<table class="t2"><colgroup><col style="width:36%"><col style="width:64%"></colgroup>
+<thead>
+<tr>
+<th>尝试</th>
+<th>复核与处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-col="尝试">两支从 80、100 µm 同时加长到 180、200 µm</td>
+<td data-col="复核与处理">固定分母 100 µm。长度差仍为 20 µm，长度项仍为 0.75/3。总长另查</td>
+</tr>
+<tr>
+<td data-col="尝试">加假管、放大环或虚报通道</td>
+<td data-col="复核与处理">核对实际用途、尺寸和原理图清单。不认可事后增加的障碍和多余器件</td>
+</tr>
+<tr>
+<td data-col="尝试">拆线或增加接头来稀释缺陷</td>
+<td data-col="复核与处理">合并重合导体，按实物接头去重。参考分母保持不变</td>
+</tr>
+<tr>
+<td data-col="尝试">薄弱处漏孔，在别处堆孔</td>
+<td data-col="复核与处理">分层核实窗口最大合法孔数，逐接口取最弱值。漏掉必需孔直接失败</td>
+</tr>
+<tr>
+<td data-col="尝试">漏报配对、网络或失败报告</td>
+<td data-col="复核与处理">评审清单必须逐项对应。缺项不补分，已确认的违规仍然有效</td>
+</tr>
+<tr>
+<td data-col="尝试">把关键网从 100 拉到 101 µm</td>
+<td data-col="复核与处理">若允许上限为 100 µm 且容差为 0，即使分项仍满分，也判项目不合格</td>
+</tr>
+</tbody>
+</table>
+<h3>汇总和精度</h3>
+<p>误差低于满分界限得满分，达到零分界限得 0 分。中间得分率 =（零分界限 − 实测误差）÷（零分界限 − 满分界限）。计算全程保留精度，只在最终显示时取一位小数。</p>
+<p>只有评前确认不适用的评分项才能在同类内按原分值比例分摊。整类不适用时公布实际满分，单独排名。缺数据、非有限数值、未经批准的空分母一律待核实。</p>
+<blockquote>
+<p><strong>退化否决</strong>　逐项检查面积、匹配误差、线长、平行暴露、间距与线宽余量、有效孔数及供电覆盖。实测高于上限加容差，或低于下限减容差，均否决，其他得分不能抵消。</p>
+</blockquote></div></div>
+<footer><span>SKY130A　/　实体版图几何质量</span><strong>07　/　09</strong></footer>
+</article>
+<article id="page-8">
+<div class="mast"><div class="brand"><span class="sigil"></span>SKY130　模拟版图试评</div><span>版本 0.5　/　工艺口径</span></div>
+<div class="body"><header class="hero"><h2>工艺与测量口径</h2></header><p class="lead">本项目每个坐标单位为 1 nm，制造网格为 5 nm。按整数坐标测量，不能事先舍入到网格。</p>
+<div class="content"><h3>层次与实物</h3>
+<table class="t1"><colgroup><col style="width:22%"><col style="width:78%"></colgroup>
+<thead>
+<tr>
+<th>测量对象</th>
+<th>取图和复核规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-col="测量对象">层次和端口</td>
+<td data-col="取图和复核规则">从指定顶层递归核对全部子单元、阵列和方向变换。源版图与 OA 回读差异为 0。OA 与 GDS 各制造层的图形差异面积为 0，外框四边一致</td>
+</tr>
+<tr>
+<td data-col="测量对象">物理导通</td>
+<td data-col="取图和复核规则">从器件端子经真实导体、接触孔和过孔追踪到引脚。引脚与同网导体有正面积重叠，并从内侧接到模块边缘。仅有名称时写明“仅逻辑连接，物理未连接”</td>
+</tr>
+<tr>
+<td data-col="测量对象">低层边界</td>
+<td data-col="取图和复核规则">第二层金属及以下实物的外框必须等于最终版图外框。上层金属、引脚和过孔包围不得撑大边界</td>
+</tr>
+<tr>
+<td data-col="测量对象">金属与过孔</td>
+<td data-col="取图和复核规则">显式线宽按工艺、包围、电流、密度和匹配的最严下限，向上取整到 0.1 µm。普通信号第二层横向、第三层纵向。逐处查连续宽度、包围和最大合法孔阵列</td>
+</tr>
+<tr>
+<td data-col="测量对象">晶体管局部覆盖</td>
+<td data-col="取图和复核规则">第二层源漏金属投影与第一层源漏端子并集的交叠面积，除以端子并集面积。目标 60% 至 80%，标称 70%。硬下限迫使超过 80% 时必须给出证明</td>
+</tr>
+</tbody>
+</table>
+<h3>功能器件投影</h3>
+<p>每个实物单元只取有效本体，变换到顶层后求二维并集。记录单体面积之和、并集面积及两者差额。共用和跨层重叠的区域只算一次。型号映射缺失时，不能用器件外框代替。</p>
+<table class="t2"><colgroup><col style="width:23%"><col style="width:77%"></colgroup>
+<thead>
+<tr>
+<th>器件</th>
+<th>有效面积边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-col="器件">场效应晶体管</td>
+<td data-col="有效面积边界">本体扩散区与自身栅条的并集。剔除外接走线、独立假管和额外保护环。网表规定且连入信号的器件必须保留</td>
+</tr>
+<tr>
+<td data-col="器件">电阻</td>
+<td data-col="有效面积边界">仅计导电层与该型号有效阻体的交集，排除端头、跨接金属和空隙</td>
+</tr>
+<tr>
+<td data-col="器件">电容</td>
+<td data-col="有效面积边界">平板型取有效介质区内的正对面积。叉指型取有效指条并集。栅电容取栅与指定下电极的有效交叠区。另查两极是否被外接线短路</td>
+</tr>
+<tr>
+<td data-col="器件">双极管与二极管</td>
+<td data-col="有效面积边界">双极管取发射区、基区和集电区本体并集，保留环心空洞。二极管取被型号识别的结区或势垒界面</td>
+</tr>
+<tr>
+<td data-col="器件">电感与变压器</td>
+<td data-col="有效面积边界">取有效绕组和必要的内部跨接，中心空窗、线间隙及外围禁布区不计入</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>区分两种覆盖率</strong>　项目利用率统计多晶硅、扩散区与衬底接触区的并集。功能覆盖率只统计上表中的器件本体。40% 和 70% 的项目下限只用于前者。</p>
+</blockquote></div></div>
+<footer><span>SKY130A　/　实体版图几何质量</span><strong>08　/　09</strong></footer>
+</article>
+<article id="page-9">
+<div class="mast"><div class="brand"><span class="sigil"></span>SKY130　模拟版图试评</div><span>版本 0.5　/　评审接口</span></div>
+<div class="body"><header class="hero"><h2>评审输入与输出</h2></header><p class="lead">提交侧交付带真实端口的 GDS。评审方保管网表、规则、任务约束和合法参考，并独立提取测量值。</p>
+<div class="content"><h3>如何分工</h3>
+<table class="t1"><colgroup><col style="width:25%"><col style="width:39%"><col style="width:36%"></colgroup>
+<thead>
+<tr>
+<th>环节</th>
+<th>输入</th>
+<th>输出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-col="环节">物理验证</td>
+<td data-col="输入">带端口的 GDS、指定顶层、原理图网表、工艺规则</td>
+<td data-col="输出">设计规则标记、网表比对库、端口对应和运行回执</td>
+</tr>
+<tr>
+<td data-col="环节">证据核对</td>
+<td data-col="输入">同次运行的原生文件、评审方独立保存的回执摘要</td>
+<td data-col="输出">三项准入判定、错误原因及证据摘要</td>
+</tr>
+<tr>
+<td data-col="环节">项目检查</td>
+<td data-col="输入">同版层次化几何、布线归属、器件意图与保护限值</td>
+<td data-col="输出">每项应查数、实查数、通过数、失败数和缺证项</td>
+</tr>
+<tr>
+<td data-col="环节">质量试算</td>
+<td data-col="输入">已核准的实测数据、任务适用项、冻结参考</td>
+<td data-col="输出">状态、分项结果、缺项、退化列表及允许发布的总分</td>
+</tr>
+</tbody>
+</table>
+<h3>如何解释结果</h3>
+<table class="t2"><colgroup><col style="width:28%"><col style="width:72%"></colgroup>
+<thead>
+<tr>
+<th>状态</th>
+<th>判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-col="状态">不合格</td>
+<td data-col="判定">物理准入已确认失败，计零分。保留原生报告定位问题</td>
+</tr>
+<tr>
+<td data-col="状态">待核实</td>
+<td data-col="判定">必要证据尚未收齐，暂不发布总分</td>
+</tr>
+<tr>
+<td data-col="状态">项目不合格</td>
+<td data-col="判定">物理准入通过，项目硬约束或保护项失败，不参与比较</td>
+</tr>
+<tr>
+<td data-col="状态">合格</td>
+<td data-col="判定">全部适用项可复算，按同一任务及冻结参考试评</td>
+</tr>
+</tbody>
+</table>
+<h3>当前使用边界</h3>
+<ul>
+<li>新 GDS 入口仅给出物理准入结果。仅有 DRC、LVS 通过记录时，质量总分仍为空。</li>
+<li>计分函数只能接收评审方的数据。评分表、截图和提交者自报的通过状态都不能替代实际测量。</li>
+<li>当前摆位参考变化可能使较长的线得分更高。固定各网参考后再比较，保留未经归一化的线长。</li>
+<li>单向层内没有直角转弯时，应另报逐端路径的方向变化。未经用途核验的填充不能减少不可复用空白。</li>
+<li>本版不含寄生提取、后仿、压降、电迁移与代工厂签核结论。权重和区间仍需独立样本校准。</li>
+</ul>
+<p><a href="https://github.com/Nova-Silicon/AnalogLayoutWorld/tree/312c3a02635de9b8c74eac00f784a164c1ddbe0b">原始任务与规则来源</a> · <a href="https://skywater-pdk.readthedocs.io/en/main/rules/layers.html">SKY130 层表</a></p></div></div>
+<footer><span>SKY130A　/　实体版图几何质量</span><strong>09　/　09</strong></footer>
+</article></main><script>
+const pages=[...document.querySelectorAll("article")],links=[...document.querySelectorAll("nav a")];
+if (location.protocol==="blob:") {
+  document.querySelectorAll('a[href^="#page-"]').forEach(link=>link.addEventListener("click",event=>{
+    event.preventDefault();
+    document.getElementById(link.getAttribute("href").slice(1)).scrollIntoView({block:"start"});
+  }));
+}
+function mark(){const i=pages.findLastIndex(el=>el.getBoundingClientRect().top<=innerHeight*.42);
+links.forEach((el,j)=>el.classList.toggle("on",j===Math.max(i,0)))}
+document.addEventListener("scroll",mark,{passive:true});mark();
+</script></body></html>

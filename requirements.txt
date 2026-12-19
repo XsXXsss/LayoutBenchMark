@@ -1,0 +1,6 @@
+# Core arithmetic and the JSON scoring CLI require only the Python standard library.
+# Geometry, handbook generation and optional KLayout/stream integrations:
+Shapely>=2.0,<3
+Markdown>=3.5,<4
+klayout==0.30.12
+gdstk>=1.0,<2

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SKY130 · 模拟版图评审台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.6 "Microsoft YaHei",Arial,sans-serif;color:#142637;background:#f3f6f8;font-variant-numeric:tabular-nums}button,input,select{font:inherit}button,a{cursor:pointer}a{color:#056760;text-decoration:none}button,select,input,.btn{border:1px solid #cdd9df;background:white;border-radius:7px;color:#233d4e;padding:7px 13px}button:hover,.btn:hover{background:#e2eeee}header{background:#102734;color:white}.wrap{max-width:1340px;margin:auto;padding:0 4%}.bar,.line,.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.bar{padding:20px 0 14px}.brand{font-size:19px;font-weight:bold}.mark{display:inline-block;width:19px;height:19px;border:3px solid #6de1c2;box-shadow:4px 4px 0 -1px #102734,6px 6px #6de1c2;margin:0 16px 0 1px}.dim,small{color:#576f80}.mono,code{font:13px/1.6 Consolas,monospace;overflow-wrap:anywhere}header .mono{color:#9fbdca}nav{display:flex;gap:25px;overflow:auto}nav button{background:transparent;border:0;border-bottom:3px solid transparent;color:#bdd1db;border-radius:0;padding:12px 1px;white-space:nowrap}nav button:hover,nav button.on{color:#fff;background:none;border-bottom-color:#6de1c2}.top{padding:26px 0 19px}h1,h2,h3,p{margin:0}h1{font-size:25px;letter-spacing:-.5px}h2{font-size:17px}h3{font-size:14px}section{display:none}section.on{display:block}.eyebrow{color:#08746c;font-size:12px;font-weight:700;letter-spacing:1px}.panel,.stat{background:white;border:1px solid #dce4e8;border-radius:11px;padding:20px;margin-bottom:16px;min-width:0}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.stat strong{font-size:26px;line-height:1.7;display:block;letter-spacing:-.5px}.stat span{font-size:13px;color:#526b7b}.bad{color:#ae3427}.good{color:#087365}.flag{display:inline-block;padding:3px 9px;font-weight:700;font-size:12px;background:#fce6e2;color:#a43727;border-radius:5px}.ok{background:#def4ed;color:#0a6754}.miss{background:#f5ebd8;color:#865400}.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;margin-top:12px}td,th{padding:10px 11px;font-size:13px;border-bottom:1px solid #e3eaed}th{color:#51697a;background:#f2f6f7;font-weight:500}tr:last-child td{border-bottom:none}td:first-child{font-weight:600}td.wraptext{white-space:normal;min-width:180px}td small{display:block;font-size:12px}img{display:block;width:100%;border-radius:8px;margin-top:14px}#overview.large img{width:2400px}.strip{margin:14px 0 0;padding:12px 15px;background:#f3f7f8;border-radius:6px}.location{display:grid;grid-template-columns:1fr 1.08fr;gap:16px}.viewport{background:#0f2533;border-radius:8px;margin-top:14px;display:flex;align-items:center;justify-content:center;min-height:250px}.viewport svg{width:100%;max-height:360px}#defects tbody tr:hover,#defects tr.picked{background:#fff1e9}#defects tbody tr{cursor:pointer}.issueList{max-height:465px}thead{position:sticky;top:0;background:white;z-index:1}.tiny{padding:3px 10px;font-size:12px}details{padding:10px 0}summary{cursor:pointer;font-weight:bold}pre{font:12px/1.7 Consolas,monospace;background:#102734;color:#c7e4ed;white-space:pre-wrap;padding:16px;overflow-wrap:anywhere;border-radius:7px;max-height:500px;overflow:auto}#files td a{margin-right:8px}.info{background:#e8f3f2;border-left:3px solid #19786d;padding:11px 14px;margin:14px 0}.pill{font-size:12px;border-radius:6px;padding:4px 7px;background:#f2f5f7}.space{margin-top:15px}footer{color:#526675;padding:12px 0 28px}.search{min-width:250px;max-width:100%}
+@media(max-width:900px){.location,.row{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}nav{gap:18px}.panel,.stat{padding:14px}.stat strong{font-size:21px}.stats{gap:9px}.bar .mono{font-size:11px}h1{font-size:21px}body{font-size:13px}}
+</style>
+<style>
+.bar .manual{color:#a1efdc;font-weight:600;padding:5px 0 5px 15px;white-space:nowrap}
+.manual:hover{text-decoration:underline}
+#scores table,#veto table{table-layout:fixed;white-space:normal;margin-top:16px}
+#scores table{min-width:850px}#veto table{min-width:720px}
+#scores th,#scores td,#veto th,#veto td{padding:12px 13px;white-space:normal;min-width:0}
+#scores th,#veto th{background:#eaf0f3;color:#294a5b;font-weight:600}
+#scores td small{margin-top:4px;color:#5b6d7c;line-height:1.5}
+#scores th.num,#scores td.num{text-align:right;font-weight:600;white-space:nowrap}
+#scores td.item{font-weight:600;color:#15374a}
+#scores td.category{background:#eaf4f3;color:#185a56;text-align:center;font-weight:600;padding:8px 4px}
+#scores td.category span{display:block;font-size:12px;font-weight:400;margin-top:4px}
+#scores td.pending{font-size:12px;color:#726049;font-weight:400}
+#scores tr:hover td:not(.category){background:#f4f9fa}
+#veto th:nth-child(1){width:14%}#veto th:nth-child(2){width:37%}#veto th:nth-child(4){width:13%}
+#veto tr:nth-child(even){background:#f8fafb}
+#measures .line a{font-weight:600}
+#ready{font-size:14px;margin:14px 0 5px}
+@media(max-width:700px){
+  nav{display:grid;grid-template-columns:repeat(3,1fr);gap:0 8px}
+  nav button{padding:7px 0}
+  .bar{gap:6px}
+  #scores table,#scores tbody,#scores tr,#scores td{display:block;width:100%;min-width:0}
+  #scores colgroup,#scores thead{display:none}
+  #scores tr{padding:8px 0;border-bottom:1px solid #dfe9ed}
+  #scores td{display:grid;grid-template-columns:69px auto;padding:4px 8px;border:none}
+  #scores td:before{content:attr(data-heading);font-size:12px;color:#576f80;font-weight:400}
+  #scores td.num{text-align:left}#scores td.category{display:block;text-align:left;padding:8px}
+  #scores td.category span{display:inline;margin-left:10px}
+}
+</style></head><body>
+<header><div class="wrap"><div class="bar"><div class="brand"><i class="mark"></i>模拟版图评审台 · 归档回放</div><div>SKY130　/　版本 0.5 <a class="manual" target="_blank" rel="noopener">评分细则 ↗</a></div></div>
+<nav><button class="on" data-page="home">评审结果</button><button data-page="issues">违规定位</button><button data-page="measures">量化评分</button><button data-page="nets">网络与匹配</button><button data-page="library">网表库 · 40</button><button data-page="proof">验证证据</button></nav></div></header>
+<main class="wrap"><div class="top"><div><div class="eyebrow">ANALOGLAYOUTWORLD &nbsp; / &nbsp; 33</div><h1>施密特触发器 <span class="mono">schmitt_trigger</span></h1></div>
+<div class="line"><button id="save">导出评审 JSON</button><button id="dut">下载原始网表</button></div></div>
+<section id="home" class="on"><div class="stats" id="stats"></div>
+<div class="panel"><div class="line"><h2>整体验收</h2><button data-page="issues" class="tiny">查看全部违规 ↗</button></div>
+<div id="decision" class="strip"></div><div class="scroll" id="checks"></div></div>
+<div class="panel"><div class="line"><h2>OA 回读全图</h2><button class="tiny" id="zoom">查看原尺寸</button></div><div class="scroll" id="overview"><img id="preview" alt="真实 OA 层次几何总览"></div><p class="dim space">图像来自本次评审绑定的 OA 几何记录。视觉签认状态见项目检查。</p></div></section>
+<section id="issues"><div class="location">
+<div class="panel"><div class="line"><h2>金属间距违规</h2><select id="gap" aria-label="按净距筛选"><option value="">全部间距</option></select></div><div class="scroll issueList"><table id="defects"><thead><tr><th>序号</th><th>实例</th><th>端子</th><th>实测</th><th>裕量</th></tr></thead><tbody></tbody></table></div></div>
+<div class="panel"><div class="line"><h2 id="focus"></h2><div><button id="prev" aria-label="上一处">←</button> <button id="next" aria-label="下一处">→</button></div></div><div class="viewport" id="draw"></div><div id="caption" class="strip"></div><p class="dim space">按 OA 实坐标显示本管顶层 M1 接出，橙线为 DRC 的两条违规边。图中省略了其他层和过孔。</p></div></div></section>
+<section id="measures"><div class="panel"><div class="line"><h2>评分明细</h2><a class="manual" target="_blank" rel="noopener">查看计分方法与算例 ↗</a></div>
+<p class="info" id="ready"></p><div id="scores" class="scroll"></div></div>
+<div class="panel"><h2>项目硬约束 · 逐项凭证</h2><p id="hardsummary" class="space dim"></p><div class="scroll" id="veto"></div></div></section>
+<section id="nets"><div class="panel"><h2>逐网金属与跳层</h2><div class="scroll" id="routes"></div><p id="parallel" class="strip"></p></div><div class="panel"><h2>两组比例器件</h2><div class="scroll" id="pairs"></div><p class="strip">A、B 对应各组按顺序列出的两个原理图实例。重复 ABA 仅用于本次交指诊断。局部 D 支路对齐无法抵消组内节距或边界环境问题。</p></div><div class="panel"><h2>供电接口</h2><div id="supplies" class="scroll"></div></div></section>
+<section id="library"><div class="panel"><div class="line"><h2 id="count">电路网表</h2><div class="line"><input class="search" id="search" placeholder="搜编号、名称、顶层或器件型号" aria-label="搜索网表"><select id="family" aria-label="器件筛选"><option value="">所有类型</option><option value="mos">仅 MOS</option><option value="res">含电阻</option><option value="cap">含电容</option><option value="bjt">含双极管</option></select></div></div>
+<p class="space dim">已核对上游原件。叶语句按层次调用展开，尚未乘 m。31 份 ADB 内容限非商业使用，详见各行许可和<a href="https://github.com/Nova-Silicon/AnalogLayoutWorld/blob/main/LICENSING.md">上游说明</a>。仅第 33 题已执行本轮评审。</p><div id="files" class="scroll"></div></div></section>
+<section id="proof"><div class="panel"><h2>输入与执行记录</h2><div id="source" class="scroll"></div><div id="details"></div></div></section>
+<footer>本次结果覆盖物理验证与几何诊断。未执行 PEX、后仿、EM 或 IR 签核。 &nbsp; <a href="https://github.com/Nova-Silicon/AnalogLayoutWorld">上游项目 ↗</a></footer></main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const $=id=>document.getElementById(id),data=JSON.parse($('data').textContent),r=data.report,
+p=r.physical,a=r.area,net=r.routing.nets,S=r.summary,m=r.markers,c=r.continuity;
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const fmt=(n,d=3)=>n.toFixed(d);
+const rulebook=URL.createObjectURL(new Blob([data.handbook],{type:'text/html;charset=UTF-8'}))
+document.querySelectorAll('a.manual').forEach(el=>el.href=rulebook)
+function table(id,cols,rows){$(id).innerHTML='<table><thead><tr>'+cols.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td class="'+(String(x).includes('<small>')?'wraptext':'')+'">'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+function openPage(id){document.querySelectorAll("section").forEach(e=>e.classList.toggle('on',e.id==id));document.querySelectorAll("nav button").forEach(e=>e.classList.toggle('on',e.dataset.page==id));window.scrollTo(0,0)}
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>openPage(b.dataset.page))
+function download(name,contents){const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([contents]));el.download=name;el.click();setTimeout(()=>URL.revokeObjectURL(el.href),1000)}
+function netfile(t,file){download(t.task_id+'_'+file,Uint8Array.from(atob(t.files[file].bytes),ch=>ch.charCodeAt(0)))}
+$('save').onclick=()=>download('schmitt_review.json',JSON.stringify(r,null,2));$('dut').onclick=()=>netfile(data.cases.find(t=>t.number==33),'circuit.spice')
+const lvsCount=p.lvs.pin_pairs.filter(x=>x.status==='Match').length, pass=p.lvs.matches
+$('stats').innerHTML=[['正式结果',S.status+' · '+(S.score??'—')+' / '+S.maximum,S.rankable?'允许同题比较':'不进入合格排名',S.rankable?'good':'bad'],['DRC 违规',m.length+' 处',Object.keys(p.drc.categories).length+' 项规则 · '+r.drc_categories+' 个报告类别',m.length?'bad':'good'],['LVS 端口',lvsCount+' / 4',p.lvs.layout_devices+' 组等效器件 · '+(pass?'匹配':'异常'),pass?'good':'bad'],['PO/OD 利用率',fmt(a.percent)+'%',fmt(a.margin_pp)+' 个百分点 · 下限 '+a.floor*100+'%',a.margin_pp<0?'bad':'good']].map(v=>'<div class="stat"><span>'+v[0]+'</span><strong class="'+v[3]+'">'+v[1]+'</strong><span>'+v[2]+'</span></div>').join('')
+for(const gap of [...new Set(m.map(v=>v.gap_um))].sort((a,b)=>a-b))$('gap').add(new Option(fmt(gap,2)+' µm',gap))
+const gapGroups=[...new Set(m.map(v=>v.gap_um))].map(gap=>m.filter(v=>v.gap_um===gap).length+' 处为 '+fmt(gap,2)+' µm')
+$('decision').innerHTML='<b class="bad">'+esc(m[0].rule)+'</b>　'+new Set(m.map(v=>v.instance)).size+' 只器件存在间距违规。'+gapGroups.join('，')+'，最小要求 '+m[0].required_um+' µm。'
+const tag=(name,ok)=>'<span class="flag '+(ok?'ok':'')+'">'+name+'</span>'
+const verdict=ok=>tag(ok?'通过':'失败',ok)
+table('checks',['阶段','实测','判据','结果'],[
+['输入一致性','40 / 40 网表 · 33 份附加 LVS 参考','逐文件 SHA-256 一致',tag('通过',true)],
+['网表与版图','8 个原理图实例 → '+r.devices.physical_units+' 个物理实例','型号、端子和各管尺寸逐只相符',tag('通过',true)],
+['OA 与 GDS',r.mask_compare.by_stream.length+' 组逐层 XOR 为 0 · '+r.mask_compare.gds_cells+' 个 GDS 单元','全部掩膜一致',tag('通过',true)],
+['端口与导通',c.qualified_native_terminals+' / 72 个器件端子 · '+a.edge_pins.length+' / 4 个边缘端口','5 网分量独立 · 连续导体与孔',verdict(c.status==='PASS'&&r.hard.pins==='PASS')],
+['过孔回读',r.via.matching_faces+' 个包围 · '+r.via.matching_cuts+' 个孔','实物与计划逐点相符',verdict(r.via.status==='PASS')],
+['KLayout DRC',m.length+' 处 · 最坏差 '+Math.round(-1000*Math.min(...m.map(v=>v.margin_um)))+' nm','0 处',verdict(p.drc.matches)],
+['KLayout LVS',lvsCount+' 对端口 · '+p.lvs.extraction_diagnostics.length+' 条提取诊断','网表及端口一致',verdict(pass)],
+['项目面积',fmt(a.union_um2,4)+' / '+fmt(a.bbox_um2)+' µm²','多隔离域下限 '+a.floor*100+'%',verdict(a.margin_pp>=0)],
+['项目供电',Object.values(r.power).reduce((s,v)=>s+v.rails,0)+' / 2 条 M4 带 · 0 / 2 完整栈','本次采用直连供电要求',verdict(r.hard.supply==='PASS')],
+['视觉与参考','视觉记录 PENDING · 合法信号参考 0 / 3','未核实项不进入排名','<span class="flag miss">待核实</span>']])
+$('preview').src='data:image/png;base64,'+data.preview;
+$('zoom').onclick=()=>{$('zoom').textContent=$('overview').classList.toggle('large')?'适应宽度':'查看原尺寸'}
+let shown=[],idx=0
+function select(i){
+ idx=(i+shown.length)%shown.length;
+ const v=shown[idx];$('focus').textContent=v.instance+'　'+v.rule
+ document.querySelectorAll('#defects tbody tr').forEach((t,k)=>t.classList.toggle('picked',idx==k))
+ const [x,y]=r.centers[v.instance],X=t=>180+(t-x)*150,Y=t=>180-(t-y)*150;
+ const svg=r.issue_geometry.filter(g=>g.id.split('.')[0]===v.instance).map(g=>{
+ const [l,b,h,u]=g.box,term=g.id.split('.')[1],hot=v.carriers.includes(g.id);
+ return '<rect x="'+X(l)+'" y="'+Y(u)+'" width="'+(h-l)*150+'" height="'+(u-b)*150+'" rx="1.5" fill="'+(hot?'#146f73':'#355566')+'" stroke="'+(hot?'#70dcc6':'#7799a7')+'"/><text text-anchor="middle" x="'+X((l+h)/2)+'" y="'+(Y((b+u)/2)+5)+'" fill="white">'+term+'</text>'}).join('')
+ $('draw').innerHTML='<svg viewBox="0 0 360 300" role="img" aria-label="M1 实际间距">'+svg+v.edges_um.map(e=>'<line x1="'+X(e[0])+'" y1="'+Y(e[1])+'" x2="'+X(e[2])+'" y2="'+Y(e[3])+'" stroke="#ff9752" stroke-width="4"/>').join('')+'</svg>'
+ $('caption').textContent=(idx+1)+' / '+shown.length+'　实测 '+fmt(v.gap_um,2)+' µm　要求 ≥ '+fmt(v.required_um,2)+' µm　中心 ('+v.center_um.map(z=>fmt(z,4)).join(', ')+') µm'
+}
+function list(){shown=m.filter(v=>!$('gap').value||v.gap_um===Number($('gap').value));const body=$('defects').tBodies[0];body.innerHTML=shown.map((v,i)=>'<tr><td><button class="tiny">'+(i+1)+'</button></td><td>'+esc(v.instance)+'</td><td>'+v.carriers.map(x=>x.split('.')[1]).join(' ↔ ')+'</td><td>'+fmt(v.gap_um,2)+' µm</td><td class="bad">'+Math.round(v.margin_um*1000)+' nm</td></tr>').join('');Array.from(body.rows).forEach((row,i)=>row.onclick=()=>select(i));select(0);body.closest('div').scrollTop=0}
+list();$('gap').onchange=list
+for(const [id,d] of [['prev',-1],['next',1]])$(id).onclick=()=>{select(idx+d);document.querySelector('#defects tr.picked').scrollIntoView({block:'nearest'})}
+const categories=[...new Set(r.metrics.map(t=>t.category))]
+const scoreRows=categories.map(group=>{
+ const items=r.metrics.filter(t=>t.category===group)
+ const points=items.reduce((n,t)=>n+t.weight,0)
+ return items.map((t,i)=>'<tr>'+(i?'':'<td class="category" rowspan="'+items.length+'">'+esc(group)+'<span>'+points+' 分</span></td>')+
+ '<td class="item" data-heading="评分项">'+esc(t.label)+'</td><td class="num" data-heading="满分">'+t.weight+'</td>'+
+ '<td data-heading="实测">'+esc(t.value)+'</td><td data-heading="判据"><div>'+esc(t.rule)+'<small>'+esc(t.note)+'</small></div></td>'+
+ '<td data-heading="试算分" class="num '+(t.diagnostic==null?'pending':'')+'">'+(t.diagnostic==null?'待核实':fmt(t.diagnostic,1))+'</td></tr>').join('')
+}).join('')
+$('scores').innerHTML='<table><colgroup>'+[10,13,7,25,36,9].map(w=>'<col style="width:'+w+'%">').join('')+
+'</colgroup><thead><tr><th>类别</th><th>评分项</th><th class="num">满分</th><th>本次实测</th><th>计分方法与依据</th><th class="num">试算分</th></tr></thead><tbody>'+scoreRows+'</tbody></table>'
+$('ready').textContent=r.metrics.length+' 项都有测量记录，'+r.coverage.formula_trials+' 项可试算，'+S.missing.length+' 项缺少参考或约束。试算分仅供定位，不相加。'
+const total=r.coverage.project_checks
+$('hardsummary').textContent='通过 '+total.PASS+' 项，失败 '+total.FAIL+' 项，证据不足 '+total.UNVERIFIED+' 项，待审 '+total.PENDING+' 项。正式结果还受 GDS、DRC 和 LVS 三项限制。'
+table('veto',['项目','本次实测','判据与缺口','状态'],r.checkpoints.map(t=>[t.label,esc(t.value)+'<small></small>',esc(t.criterion)+'<small></small>',t.status==='PASS'||t.status==='FAIL'?verdict(t.status==='PASS'):'<span class="flag miss">'+(t.status==='PENDING'?'待审':'待核实')+'</span>']))
+table('routes',['网络','角色','M2 / µm','M3 / µm','去重总长 / µm','金属载体','跳层位置','cuts','重合 / µm'],Object.entries(net).map(([n,v])=>[n,n.startsWith('dv')?'供电':'关键',fmt(v.met2_um),fmt(v.met3_um),fmt(v.length_um),v.carriers,v.via_sites,v.cuts,v.duplicate_um]))
+$('parallel').textContent='in 与 m、out 的同层平行净距 ≤ 1 µm 时，去重暴露 '+r.routing.parallel_um+' µm，最长连续段 '+r.routing.longest_parallel_um+' µm。该几何量不推断电容。'
+table('pairs',['分支 A / B','物理排布','诊断模板','占位吻合','相邻节距 / µm','配对数'],r.groups.map(g=>[g.owners.join(' / '),g.pattern,g.template,g.correct_slots+' / '+g.slots,g.pitches_um.join(' · '),g.pairs.length]))
+table('supplies',['网络','必要 M2 主干','有效 M4 条数','M4 净宽','M3→M4 cuts','完整供电栈'],Object.entries(r.power).map(([n,v])=>[n,v.m2_rows,v.rails,v.m4_width_um+' µm',v.via3_cuts,v.connected_stacks]))
+function search(){
+ let s=$('search').value.trim().toLowerCase(),f=$('family').value
+ const tasks=data.cases.filter(t=>[t.title,t.task_id,t.top,String(t.number).padStart(2,'0'),...Object.keys(t.models)].join(' ').toLowerCase().includes(s)&&(!f||(f=='mos'?t.families.every(x=>['nfet','pfet'].includes(x)):f=='bjt'?t.families.some(x=>['pnp','npn'].includes(x)):t.families.includes(f))))
+ $('count').textContent='网表库　'+tasks.length+' / 40'
+ table('files',['编号','电路与顶层','叶语句','器件族','内容许可','下载'],tasks.map(t=>[String(t.number).padStart(2,'0'),'<a href="'+esc(t.files['circuit.spice'].url)+'">'+esc(t.title)+'</a><small>'+esc(t.top)+'</small>',t.leaf_occurrences_before_m,t.families.join(' · '),t.license,Object.keys(t.files).map(f=>'<button class="tiny" data-n="'+t.number+'" data-f="'+f+'">'+(f=='circuit.spice'?'DUT':'LVS')+'</button>').join(' ')]))
+ document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>netfile(tasks.find(t=>t.number==b.dataset.n),b.dataset.f))
+}
+$('search').oninput=search;$('family').onchange=search;search()
+table('source',['对象','版本或 SHA-256'],[['执行环境','Virtuoso Bridge Lite · KLayout 0.30.12'],['上游版本',r.revision],['DUT',p.source_sha256],['统一检查 GDS',p.gds_sha256],['DRC · sky130A_mr.drc',p.drc.deck_sha256],['LVS · sky130.lvs',p.lvs.deck_sha256],['LVS · 含诊断和端口检查',p.lvs.effective_sha256],['检查回执',p.receipt_sha256],['评审输入锁',r.rule_lock]])
+$('details').innerHTML=Object.entries({'LVS 端口与器件':p.lvs,'DRC 违规':r.markers,'OA 与 GDS 对照':r.mask_compare,'过孔与承接':r.via,'布线与锚点':r.routing,'匹配与位置':r.groups,'原始面积数据':r.area,'正式状态与未核实项':S}).map(([k,v])=>'<details><summary>'+k+'</summary><pre>'+esc(JSON.stringify(v,null,2))+'</pre></details>').join('')
+</script></body></html>
