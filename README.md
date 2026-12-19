@@ -1,119 +1,121 @@
 # LayoutBenchMark
 
-SKY130 模拟版图质量评审 · v0.6
+**English** · [简体中文](./README.zh-CN.md)
 
-**100 分只评价版图质量。物理验证、后仿验证都是必过项，均不占分。** 两项验证均通过、项目硬性要求满足且测量证据齐全后，才计算质量总分。
+SKY130 analog layout quality benchmark · v0.6
 
-[使用方式](#使用方式) · [验证范围](#验证范围) · [评审规则](#评审规则) · [完整细则](ANALOG_LAYOUT_SCORECARD_SKY130.md) · [离线阅读版](评分细则.html)
+**All 100 points measure layout quality. Physical verification and post-layout simulation are mandatory and carry no points.** A layout earns a quality score only after it passes both checks, meets the project requirements, and has complete measurement evidence.
 
-## 使用方式
+[How to use](#how-to-use) · [Verification](#verification) · [Scoring rules](#scoring-rules) · [Full rubric in Chinese](ANALOG_LAYOUT_SCORECARD_SKY130.md) · [Offline handbook in Chinese](评分细则.html)
 
-1. **评审方固定基准。** 在接收版图前确定工艺、参考网表、端口、匹配组、关键网、供电负载、后仿工况和规格限值。独立冻结合格参考和允许的退化量。
-2. **提交方交付版图。** 提供带真实端口的 GDS，以及项目要求的层次化几何和布线归属资料。版图变更后重新验证。
-3. **评审方核验证据。** 用同一版 GDS 完成物理验证和寄生参数提取，核对后仿结果，独立提取几何测量值。候选自报的通过状态、分数或截图不能作为验收依据。
-4. **运行计分程序。** 准备以下两份文件，使用相同的对象标识和计量单位。比例按 0 至 1 输入。
+## How to use
 
-| 文件 | 内容 |
-|---|---|
-| `evidence.json` | `gates` 记录必过项结论，`project` 记录项目硬检查，`measurements` 提供面积、空白、匹配组、信号、关键网几何和供电实测值 |
-| `reference.json` | `area`、`groups`、`trees`、`critical`、`power`、`limits` 分别提供参考面积、匹配规则、合法布线参考、关键网清单、供电目标和退化限值 |
+1. **Set the benchmark before accepting layouts.** The reviewer fixes the process, reference netlist, ports, matching groups, critical nets, supply loads, post-layout simulation conditions, and specification limits. The reviewer also selects an independent, feasible reference and defines how much each protected metric may degrade.
+2. **Submit the layout.** Supply a GDS file with physical pins, plus the hierarchical geometry and route ownership records required by the project. Repeat verification after any layout change.
+3. **Verify the evidence.** The reviewer uses the same GDS revision for physical verification and parasitic extraction, checks the post-layout simulation results, and measures the geometry independently. Self-reported pass flags, scores, and screenshots cannot establish compliance.
+4. **Run the scorer.** The reviewer prepares two JSON files with consistent object IDs and units. Express fractions on a scale from 0 to 1.
 
-建议使用 Python 3.12。[计分程序](score.py)仅依赖标准库。物理报告解析、几何量测和测试所需的额外依赖见 [requirements.txt](requirements.txt)。
+| File | Contents |
+| --- | --- |
+| `evidence.json` | `gates` records mandatory verification results. `project` records project checks. `measurements` contains the measured area, whitespace, matching groups, signal routes, critical-net geometry, and power delivery data. |
+| `reference.json` | `area`, `groups`, `trees`, `critical`, `power`, and `limits` specify the reference area, matching rules, feasible routing references, critical nets, supply targets, and regression limits. |
+
+Python 3.12 is recommended. The [scorer](score.py) uses the standard library. See [requirements.txt](requirements.txt) for the packages used to parse physical verification reports, measure geometry, and run tests.
 
 ```sh
 python -X utf8 score.py --evidence evidence.json --reference reference.json --out score.json
 ```
 
-输出文件须使用新路径。先看 `status` 和 `rankable` 判断是否合格，再看总分 `score` 和分类小计 `category_points`。未通过时可用 `rejected`、`unknown`、`missing`、`regressions` 定位失败、待核、缺测和退化原因，不能将诊断分自行相加。
+Choose a new output path. Read `status` and `rankable` first, then `score` and `category_points`. If the layout does not qualify, check `rejected`, `unknown`, `missing`, and `regressions` for the reasons. If measurements are invalid, see `measurement_error`. Never add diagnostic points to produce an official score.
 
-## 验证范围
+## Verification
 
-| 必过项 | 通过条件 | 计分字段 |
-|---|---|---|
-| **物理验证** | GDS 有效。设计规则检查（DRC）未豁免违规为 0。版图与原理图一致性检查（LVS）通过，必接端口、器件和参数全部匹配 | `gates.gds`、`gates.drc`、`gates.lvs` 均为 `PASS` |
-| **后仿验证** | 使用同版 GDS 的寄生参数提取（PEX）网表进行仿真。必测工况及规格覆盖率、通过率均为 100%，失败数和未测数均为 0 | `gates.postsim` 为 `PASS` |
+| Required check | Pass criteria | Evidence fields |
+| --- | --- | --- |
+| **Physical verification** | Valid GDS, zero unwaived design rule check (DRC) violations, and a passing layout versus schematic (LVS) comparison. All required ports, devices, and parameters must match. | `gates.gds`, `gates.drc`, and `gates.lvs` must all be `PASS`. |
+| **Post-layout simulation** | Simulate the netlist from parasitic extraction (PEX) of the same GDS revision. Cover and pass 100% of required conditions and specifications, with zero failures or untested cases. | `gates.postsim` must be `PASS`. |
 
-[物理检查程序](bridge_review.py)需要与设计匹配的工艺规则、任务适配器和验证环境。[报告核对程序](review_sky130.py)只核对物理验证结果。**后仿由外部工具执行**，评审方核对版图版本、提取网表、测试台、实测值、限值及最差工况后录入结论。原理图仿真不能替代后仿。
+The [physical verification runner](bridge_review.py) needs the correct process rules, task adapter, and verification environment. The [report checker](review_sky130.py) checks physical verification results only. **Run post-layout simulation externally.** Before recording the outcome, the reviewer checks the layout revision, extracted netlist, testbench, measurements, limits, and worst-case conditions. Schematic simulation alone cannot satisfy this requirement.
 
-**项目硬检查**覆盖输入身份、器件实体、物理连通、端口与边界、隔离、匹配、面积利用率、金属规则、接触与过孔、供电拓扑、关键网、全图签认和禁止退化。任一受保护指标超过预定限值及容差，其他得分不能抵消。
+**Mandatory project checks** cover input identity, physical devices and connectivity, pins and boundaries, isolation, matching, area utilization, metal rules, contacts and vias, power topology, critical nets, visual review of the entire layout, and regressions. A protected metric outside its preset limit and tolerance disqualifies the layout regardless of points earned elsewhere.
 
-按下表从上到下判定，采用第一个符合的结果。
+Apply the first matching row, from top to bottom.
 
-| 判定条件 | 状态 | 正式总分 |
-|---|---|---:|
-| 截止时无有效 GDS，或物理验证、后仿验证任一项确认失败 | `FAIL` | 0 分，不排名 |
-| 尚无确认失败，但任一必过项未完成、缺报告或无法核实 | `UNVERIFIED` | 留空 |
-| 两项验证均通过，但项目硬检查失败或受保护指标超限 | `PROJECT_FAIL` | 留空 |
-| 必测项缺证据、缺合格参考或视觉审查待确认 | `UNVERIFIED` | 留空 |
-| 两项验证和项目检查通过，所有适用评分项可复算 | `PASS` | 按质量分汇总 |
+| Condition | Status | Official score |
+| --- | --- | --- |
+| No valid GDS by the deadline, or a confirmed failure in either mandatory verification step | `FAIL` | 0, unranked |
+| No confirmed failure, but a mandatory step is incomplete, lacks a report, or cannot be verified | `UNVERIFIED` | Unset |
+| Both steps pass, but a project requirement fails or a protected metric regresses beyond its limit | `PROJECT_FAIL` | Unset |
+| Required evidence or a valid reference is missing, or visual review is pending | `UNVERIFIED` | Unset |
+| Both verification steps and all project checks pass, and every applicable score can be reproduced | `PASS` | Sum of quality points |
 
-## 评审规则
+## Scoring rules
 
-四类得分相加，满分 100 分。每个子项得分为该项分值乘以得分率。
+The four categories total 100 points. Multiply each component’s weight by the fraction it earns. The Chinese labels in the first column match the keys in `category_points`.
 
-| 类别 | 满分 | 评分项及分值 |
-|---|---:|---|
-| [布局](#布局) | **25** | 模块面积 20 · 不可复用空白 5 |
-| [匹配](#匹配) | **25** | 器件排列 10 · 周边环境 8 · 配对支路 7 |
-| [信号走线](#信号走线) | **35** | 绕行长度 18 · 换层与转弯 9 · 接头质量 8 |
-| [供电](#供电) | **15** | 供电覆盖 9 · 最弱供电接口 6 |
-| **合计** | **100** | **10 项版图质量指标** |
+| Category | Points | Breakdown |
+| --- | ---: | --- |
+| [Placement](#placement) (布局) | **25** | Footprint 20 · Unusable whitespace 5 |
+| [Matching](#matching) (匹配) | **25** | Device arrangement 10 · Local environment 8 · Matched branches 7 |
+| [Signal routing](#signal-routing) (信号走线) | **35** | Excess length 18 · Layer changes and bends 9 · Joint quality 8 |
+| [Power delivery](#power-delivery) (供电) | **15** | Coverage 9 · Weakest supply interface 6 |
+| **Total** | **100** | **10 layout quality metrics** |
 
-评审方在评前固定任务、对象清单、测量窗口、合格参考和保护限值。**满分目标与硬性限值分别设置。** 表中的百分比是试评参数，工艺规则仍须独立满足。
+Before review, fix the task, objects, measurement windows, valid references, and limits for protected metrics. **Set full-credit targets separately from mandatory limits.** The percentages below are provisional scoring parameters. Process rules apply independently.
 
-- **误差扣分**　表中“满分 → 零分”表示两个误差界限。小于等于前者得满分，大于等于后者得零分，中间按直线扣分。得分率为 `(零分界限 − 实测误差) ÷ (零分界限 − 满分界限)`。
-- **按达标率给分**　达标率为 `实测值 ÷ 固定参考值`，最高 100%。参考值必须为正。
-- **汇总**　全程保留原始精度，最终展示时保留一位小数。适用项缺测不能按满分或不适用处理。
+- **Error thresholds.** “Full → zero” gives the error at full credit and at zero credit. Award full points at or below the first threshold and zero at or above the second. Between them, use `(zero threshold − measured error) ÷ (zero threshold − full threshold)`.
+- **Target attainment.** Use `measured value ÷ fixed target`, capped at 100%. The target must be positive.
+- **Precision and missing data.** Keep full precision until display, then show one decimal place. Missing measurements for applicable items cannot receive full credit or be marked inapplicable.
 
-### 布局
+### Placement
 
-| 评分项 | 分值 | 测量和计分 |
-|---|---:|---|
-| 模块面积 | 20 | 递归展开制造图形，取整体外框宽 × 高。得分为 `20 × 参考面积 ÷ 实测面积`，上限 20 分。同分时优先比较未舍入的实测面积，越小越好 |
-| 不可复用空白 | 5 | 固定测试矩形、方向及入口。计算 `(自由区面积 − 从边缘平移可达的覆盖面积) ÷ 模块面积`。占比 ≤ 1% 得满分，≥ 10% 得 0 分，中间按直线扣分 |
+| Metric | Points | Measurement and scoring |
+| --- | ---: | --- |
+| Footprint | 20 | Recursively expand manufacturing geometry and multiply the overall bounding box width by its height. Award `20 × reference area ÷ measured area`, capped at 20. Break ties using the smaller unrounded area. |
+| Unusable whitespace | 5 | Fix the test rectangle, orientation, and entry points. Use `(free area − area the rectangle can cover by translation from the boundary) ÷ footprint`. Award full credit at ≤ 1% and zero at ≥ 10%, with a linear decrease in between. |
 
-**利用率单独验收。** 多晶硅与有源区的投影并集面积除以模块面积。两个及以上独立隔离域的项目下限为 40%，单保护环内的密集晶体管阵列为 70%。评前确定类别，禁止用无功能填充、假管或虚报预留区提高得分。
+**Utilization is a separate requirement.** Divide the projected union area of polysilicon and active regions by the footprint. The minimum is 40% for layouts with at least two independent isolation domains and 70% for dense transistor arrays inside one guard ring. Assign the class before review. Nonfunctional fill, unnecessary dummy devices, and falsely claimed reserved space cannot improve the score.
 
-### 匹配
+### Matching
 
-| 评分项 | 细分 | 分值 | 如何测量 | 满分 → 零分 |
-|---|---|---:|---|---|
-| 器件排列 | 共质心或比例排列，按组预选一种 | 10 | 共质心取横纵质心差分别除以规定节距后的最大值。比例排列取最大相对节距误差 | 共质心 1% → 25%<br>比例 1% → 15% |
-| 周边环境 | 边界假管 | 2 | 位置、类型、尺寸及安全偏置均正确的边界占比 | 按符合率给分 |
-| 周边环境 | 保护环与井 | 3 | 逐侧计算边界距离差的绝对值 ÷ 对应节距，取最大值 | 2% → 25% |
-| 周边环境 | 邻近金属 | 3 | 对齐后取金属图形差异面积 ÷ 窗口面积，逐层逐类取最大值 | 2% → 20% |
-| 配对支路 | 长度 | 3 | 各层最大长度差 ÷ 参考长度 | 5% → 25% |
-| 配对支路 | 宽度 | 2 | 对应线段最大宽度差 ÷ 参考宽度 | 0% → 20% |
-| 配对支路 | 换层顺序 | 1 | 对齐层序所需的最少增删或替换次数 ÷ 参考次数 | 0% → 100% |
-| 配对支路 | 过孔数量 | 1 | 对应层间最大孔数差 ÷ 参考孔数 | 0% → 100% |
+| Metric | Component | Points | Measurement | Full → zero |
+| --- | --- | ---: | --- | --- |
+| Device arrangement | Common centroid or ratio array, selected per group in advance | 10 | For common centroids, divide each axis’s centroid offset by its specified pitch and take the larger ratio. For ratio arrays, use the largest relative pitch error. | Centroid 1% → 25%<br>Ratio 1% → 15% |
+| Local environment | Edge dummies | 2 | Fraction of edges with correct dummy position, type, dimensions, and safe bias | Fraction compliant |
+| Local environment | Guard rings and wells | 3 | Largest absolute difference in edge distances divided by the corresponding pitch, evaluated on each side | 2% → 25% |
+| Local environment | Nearby metal | 3 | Align the metal patterns and divide their symmetric difference area by the window area. Take the maximum across layers and metal roles. | 2% → 20% |
+| Matched branches | Length | 3 | Largest absolute length difference across layers divided by the reference length | 5% → 25% |
+| Matched branches | Width | 2 | Largest absolute width difference between corresponding segments divided by the reference width | 0% → 20% |
+| Matched branches | Layer sequence | 1 | Minimum insertions, deletions, and substitutions to align the layer sequences, divided by the reference step count | 0% → 100% |
+| Matched branches | Via cuts | 1 | Largest absolute cut-count difference across corresponding layer pairs divided by the reference cut count | 0% → 100% |
 
-- **器件排列**　每组得分为 `10 × 位置符合率 × 误差得分率`。位置符合率只计位置和朝向均正确的单元。
-- **周边环境与配对支路**　组内按 `70% × 配对平均分 + 30% × 最差配对分` 汇总。环境三项分别汇总后相加，支路四项先按每对相加再汇总。最后各组等权平均。
-- **比较范围**　从对应端子量到公共汇合点。分母在评前冻结，不能靠同时绕长两支缩小相对误差。
+- **Device arrangement.** Each group earns `10 × fraction of correct slots × credit for placement error`. A slot counts only when both position and orientation match.
+- **Local environment and matched branches.** Within a group, use `70% × mean pair score + 30% × worst pair score`. For the environment, aggregate each component separately and then add the three results. For branches, add the four components for each pair before aggregating. Give every group equal weight.
+- **Measurement scope.** Measure from corresponding terminals to their common junction. Fix the denominators before review so that lengthening both branches cannot dilute a mismatch.
 
-### 信号走线
+### Signal routing
 
-按网络和金属层合并重合中心线，共用主干只计一次。逐网计分后取加权平均，普通信号权重为 1，预先指定的关键网权重为 2。电源与地在供电项单独计分。
+Merge overlapping centerlines by net and layer. Count shared trunks once. Average the per-net scores using weight 1 for ordinary signals and 2 for critical nets designated before review. Evaluate power and ground under power delivery.
 
-| 评分项 | 细分 | 分值 | 如何测量 | 满分 → 零分 |
-|---|---|---:|---|---|
-| 绕行长度 | 当前摆位参考 | 12 | 固定器件、接入点、障碍及通道，与同一摆位下的合法参考走线比较超长率 | 5% → 30% |
-| 绕行长度 | 公共参考 | 6 | 与同一设计所有候选共用的合格参考线长比较超长率 | 5% → 30% |
-| 换层与转弯 | 换层位置 | 5 | 同一位置、同一相邻层对的过孔阵列计一次，计算多余率 | 0% → 100% |
-| 换层与转弯 | 同层转弯 | 4 | 合并共线段后数同层直角转向，分支点不重复计数，计算多余率 | 0% → 100% |
-| 接头质量 | 可扣分缺陷 | 8 | 无用线头、过长末端、异常宽窄变化按网、层、位置和根因去重，计算缺陷率 | 0% → 100% |
+| Metric | Component | Points | Measurement | Full → zero |
+| --- | --- | ---: | --- | --- |
+| Excess length | Same placement | 12 | Compare with a legal reference route for the same device positions, access points, obstacles, and routing channels. | 5% → 30% |
+| Excess length | Common reference | 6 | Compare with a qualified reference length shared by all candidates for the design. | 5% → 30% |
+| Layer changes and bends | Transition sites | 5 | Count a via array at one location between the same adjacent layers as one site. Measure the excess count ratio. | 0% → 100% |
+| Layer changes and bends | Same-layer bends | 4 | Merge collinear segments and count right-angle changes on each layer without double-counting branch points. Measure the excess count ratio. | 0% → 100% |
+| Joint quality | Defects | 8 | Count unused stubs, excessive end extensions, and irregular width changes. Deduplicate by net, layer, location, and root cause. | 0% → 100% |
 
-- 超长率 = `max(0, 实测线长 ÷ 参考线长 − 1)`。
-- 多余率 = `max(0, 实测次数 − 参考次数) ÷ max(1, 参考次数)`。
-- 缺陷率 = `缺陷位置数 ÷ max(1, 参考接头数)`。新增接头不能稀释缺陷。违反硬要求的缩颈、过孔包围不足等直接判项目不合格。
+- Excess length ratio = `max(0, measured length ÷ reference length − 1)`.
+- Excess count ratio = `max(0, measured count − reference count) ÷ max(1, reference count)`.
+- Defect ratio = `defect locations ÷ max(1, reference joint count)`. Extra joints cannot dilute the penalty. A mandatory rule violation such as an illegal neck-down or insufficient via enclosure fails the project checks.
 
-当前摆位的参考长度、换层数、转弯数及接头数必须来自同一合法方案。参考变化可能影响排序，因此只在相同参考下比较。单向层的同层转弯数无法反映完整路径的方向变化，应同时检查逐端路径。
+For a given placement, take the reference length, transition count, bend count, and joint count from **one feasible routing solution**. Changing the reference can change the ranking. Compare candidates only under the same reference. On unidirectional layers, also inspect the paths to individual terminals because same-layer bend counts miss direction changes across layers.
 
-### 供电
+### Power delivery
 
-| 评分项 | 分值 | 测量和计分 |
-|---|---:|---|
-| 供电覆盖 | 9 | 每域预选一种拓扑。直连供电取各负载截面上第四层金属有效净宽达标率的平均值。网格供电取贯通的第三层供电条数与有效金属并集面积两项达标率的平均值。各域等权平均后乘 9 |
-| 最弱供电接口 | 6 | 按供电域、负载行、相邻层对和孔型分开统计。每个接口只计实际接通且能够并联分流的孔，取全模块最低孔数达标率乘 6 |
+| Metric | Points | Measurement and scoring |
+| --- | ---: | --- |
+| Supply coverage | 9 | Select one topology per domain in advance. For direct feeds, average the target attainment of effective M4 width at each load cross-section. For a mesh, average target attainment for the number of continuous M3 straps and the union area of effective supply metal. Average all domains equally and multiply by 9. |
+| Weakest supply interface | 6 | Group interfaces by supply domain, load row, adjacent layer pair, and cut type. Count only connected cuts that carry current in parallel. Multiply the lowest cut-count attainment across all interfaces by 6. |
 
-同一供电域只能选用一种供电拓扑。未接通的金属不计入覆盖，串联接口的孔数不得相加。每个可用窗口均须独立满足过孔打满、上下层包围及载流要求。
+Use one topology per supply domain. Exclude disconnected metal from coverage and never add cut counts across series interfaces. Fill each usable window with the largest legal via array. Verify enclosure on both layers and current capacity for every window independently.
