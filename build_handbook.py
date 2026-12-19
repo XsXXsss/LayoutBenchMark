@@ -115,6 +115,7 @@ html,body{background:white;margin:0;padding:0}
 main{padding:0}
 article{width:210mm;min-height:296.6mm;margin:0;box-shadow:none;break-after:page}
 article:last-child{break-after:auto}nav{display:none}
+#page-1 .t1 td,#page-1 .t2 td,#page-2 td{padding-top:6px;padding-bottom:6px}
 }
 """
 
@@ -162,7 +163,7 @@ def build():
         links.append(f'<a href="#page-{index}">{short}</a>')
         lead,rest=body.split("\n\n",1)
         if index==1:
-            heading="模拟版图评分细则"
+            heading="模拟版图质量评分细则"
             lead=intro.strip().split("　",1)[1]
         content=markdown(rest,extensions=["tables"])
         tables=re.findall(r"<table>.*?</table>",content,flags=re.S)
@@ -187,7 +188,7 @@ def build():
 </article>""")
     html='''<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SKY130 模拟版图评分细则</title><style>'''+STYLE+'''</style></head>
+<title>SKY130 模拟版图质量评分细则</title><style>'''+STYLE+'''</style></head>
 <body><nav aria-label="章节">'''+''.join(links)+'''<button onclick="window.print()">打印 / 存为 PDF</button></nav>
 <main>'''+"\n".join(pages)+'''</main><script>
 const pages=[...document.querySelectorAll("article")],links=[...document.querySelectorAll("nav a")];

@@ -1,4 +1,4 @@
-"""SKY130 v0.5. Arithmetic only. Inputs belong to the trusted reviewer, never to a submission."""
+"""SKY130 v0.6. Arithmetic only. Inputs belong to the trusted reviewer, never to a submission."""
 import math
 from statistics import fmean
 
@@ -9,10 +9,13 @@ CATEGORIES = {
     "供电": {"供电覆盖": 9, "最弱供电接口": 6},
 }
 WEIGHTS = {name: points for items in CATEGORIES.values() for name, points in items.items()}
-GATES = ("gds", "drc", "lvs")
+# Physical verification and post-layout simulation are mandatory, unweighted
+# prerequisites. Only the reviewer may attest postsim after checking the PEX
+# netlist against this GDS and all required analyses against the frozen limits.
+GATES = ("gds", "drc", "lvs", "postsim")
 HARD = ("identity", "devices", "connectivity", "pins", "isolation", "matching",
         "area", "metal", "cuts", "supply", "critical", "visual", "nonregression")
-VERSION = "sky130-layout-review/0.5"
+VERSION = "sky130-layout-review/0.6"
 
 
 def check(ok, why):

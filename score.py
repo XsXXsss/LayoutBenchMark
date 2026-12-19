@@ -1,7 +1,8 @@
-"""Calculate v0.5 diagnostic scores from two reviewer-owned JSON files.
+"""Calculate v0.6 layout quality scores from two reviewer-owned JSON files.
 
 This CLI consumes trusted measurements. It does not run tools, verify a GDS,
-or authorize a submission to certify its own inputs.
+or authorize a submission to certify its own inputs. Both physical checks
+and post-layout simulation must pass before a quality score is available.
 """
 import argparse
 import json

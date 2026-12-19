@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SKY130 模拟版图评分细则</title><style>
+<title>SKY130 模拟版图质量评分细则</title><style>
 :root{--ink:#132f40;--txt:#284351;--muted:#566f7c;--line:#d6e3e6;--accent:#007168;--faint:#e9f5f2}
 *{box-sizing:border-box}
 html{scroll-padding-top:76px}
@@ -92,12 +92,13 @@ html,body{background:white;margin:0;padding:0}
 main{padding:0}
 article{width:210mm;min-height:296.6mm;margin:0;box-shadow:none;break-after:page}
 article:last-child{break-after:auto}nav{display:none}
+#page-1 .t1 td,#page-1 .t2 td,#page-2 td{padding-top:6px;padding-bottom:6px}
 }
 </style></head>
 <body><nav aria-label="章节"><a href="#page-1">总表</a><a href="#page-2">验收</a><a href="#page-3">布局</a><a href="#page-4">匹配</a><a href="#page-5">信号走线</a><a href="#page-6">供电</a><a href="#page-7">防止刷分</a><a href="#page-8">工艺口径</a><a href="#page-9">评审接口</a><button onclick="window.print()">打印 / 存为 PDF</button></nav>
 <main><article id="page-1">
-<div class="mast"><div class="brand"><span class="sigil"></span>SKY130　模拟版图试评</div><span>版本 0.5　/　总表</span></div>
-<div class="body"><header class="hero"><h2>模拟版图评分细则</h2><div class="points">100<b>分</b></div></header><p class="lead">仅供同一工艺、网表、尺寸及约束下的版图诊断。跨摆位排名暂不开放。</p>
+<div class="mast"><div class="brand"><span class="sigil"></span>SKY130　模拟版图试评</div><span>版本 0.6　/　总表</span></div>
+<div class="body"><header class="hero"><h2>模拟版图质量评分细则</h2><div class="points">100<b>分</b></div></header><p class="lead">100 分只评价版图质量。物理验证和后仿验证均为必过项，两项均不占分。</p>
 <div class="content"><div class="bands"><a href="#page-3" style="--w:25">布局<b>25</b> 分</a><a href="#page-4" style="--w:25">匹配<b>25</b> 分</a><a href="#page-5" style="--w:35">信号走线<b>35</b> 分</a><a href="#page-6" style="--w:15">供电<b>15</b> 分</a></div><table class="t1"><colgroup><col style="width:12%"><col style="width:22%"><col style="width:10%"><col style="width:56%"></colgroup>
 <thead>
 <tr>
@@ -171,7 +172,7 @@ article:last-child{break-after:auto}nav{display:none}
 </tbody>
 </table>
 <h3>先判资格，再算分</h3>
-<p>从上到下逐行判断，以首个符合的条件为准。文件提交和两项工具检查均不加分。</p>
+<p>按下表顺序判定。物理验证要求 DRC、LVS 均通过。后仿验证要求同版寄生提取后的全部必测工况和规格均通过。</p>
 <table class="t2"><colgroup><col style="width:62%"><col style="width:26%"><col style="width:12%"></colgroup>
 <thead>
 <tr>
@@ -182,7 +183,7 @@ article:last-child{break-after:auto}nav{display:none}
 </thead>
 <tbody>
 <tr>
-<td data-col="情形">截止时没有有效的 GDS 版图文件，或指定的设计规则检查（DRC）、网表一致性检查（LVS）任一项确认失败</td>
+<td data-col="情形">截止时无有效 GDS，或物理验证、后仿验证任一项确认失败</td>
 <td data-col="正式结果"><strong>不合格，0 分</strong></td>
 <td data-col="排名">不参加</td>
 </tr>
@@ -192,7 +193,7 @@ article:last-child{break-after:auto}nav{display:none}
 <td data-col="排名">不参加</td>
 </tr>
 <tr>
-<td data-col="情形">三项均通过，但违反项目硬要求或关键指标超过允许的退化范围</td>
+<td data-col="情形">两项验证均通过，但违反项目硬要求或关键指标超过允许的退化范围</td>
 <td data-col="正式结果"><strong>项目不合格，暂不计分</strong></td>
 <td data-col="排名">不参加</td>
 </tr>
@@ -209,12 +210,12 @@ article:last-child{break-after:auto}nav{display:none}
 </tbody>
 </table>
 <blockquote>
-<p><strong>判定示例</strong>　网表完全匹配，但有一处未获豁免的设计规则违规，正式结果为 0 分。保留其余测量供定位。</p>
+<p><strong>判定示例</strong>　物理验证已通过，后仿有一项指标确认超限，按准入失败记 0 分。若后仿尚未完成且没有已知失败，则总分留空。两种情况都不参与排名。</p>
 </blockquote></div></div>
 <footer><span>SKY130A　/　实体版图几何质量</span><strong>01　/　09</strong></footer>
 </article>
 <article id="page-2">
-<div class="mast"><div class="brand"><span class="sigil"></span>SKY130　模拟版图试评</div><span>版本 0.5　/　验收</span></div>
+<div class="mast"><div class="brand"><span class="sigil"></span>SKY130　模拟版图试评</div><span>版本 0.6　/　验收</span></div>
 <div class="body"><header class="hero"><h2>逐项验收</h2></header><p class="lead">每项都要写清应查多少、实际查了多少、哪些失败、哪些未查。通过率须为 100%，失败和未查均须为 0。每处异常记录对象、坐标、实测值、限值和差额。</p>
 <div class="content"><h3>从摆放到布线</h3>
 <table class="t1"><colgroup><col style="width:18%"><col style="width:44%"><col style="width:38%"></colgroup>
@@ -258,7 +259,7 @@ article:last-child{break-after:auto}nav{display:none}
 </tr>
 </tbody>
 </table>
-<h3>三类证据缺一不可</h3>
+<h3>必备证据</h3>
 <table class="t2"><colgroup><col style="width:21%"><col style="width:79%"></colgroup>
 <thead>
 <tr>
@@ -272,8 +273,12 @@ article:last-child{break-after:auto}nav{display:none}
 <td data-col="必须得到的结果">顶层唯一。型号、沟道宽长、栅指数、实际并联数和端口全对。只写并联倍数或网络名不能证明实物存在或已经接通</td>
 </tr>
 <tr>
-<td data-col="证据">工具报告</td>
-<td data-col="必须得到的结果">同一份 GDS 运行指定规则。未豁免的违规、提取错误、未接通的必接端、错配端口与器件均为 0。必须解析原生报告</td>
+<td data-col="证据">物理验证</td>
+<td data-col="必须得到的结果">设计规则检查（DRC）未豁免违规为 0。版图与原理图一致性检查（LVS）通过，端口和器件匹配。解析原生报告</td>
+</tr>
+<tr>
+<td data-col="证据">后仿验证</td>
+<td data-col="必须得到的结果">核对同一版 GDS 的寄生参数提取（PEX）网表。必测工况与规格全部测完，记录实测值、限值和余量。失败数和未测数均为 0</td>
 </tr>
 <tr>
 <td data-col="证据">全图复核</td>
@@ -287,7 +292,7 @@ article:last-child{break-after:auto}nav{display:none}
 <footer><span>SKY130A　/　实体版图几何质量</span><strong>02　/　09</strong></footer>
 </article>
 <article id="page-3">
-<div class="mast"><div class="brand"><span class="sigil"></span>SKY130　模拟版图试评</div><span>版本 0.5　/　布局</span></div>
+<div class="mast"><div class="brand"><span class="sigil"></span>SKY130　模拟版图试评</div><span>版本 0.6　/　布局</span></div>
 <div class="body"><header class="hero"><h2>布局</h2><div class="points">25<b>分</b></div></header><p class="lead">先检查面积利用率的项目下限，再给模块面积和不可复用空白打分。三者分别记录，不能相互抵消。</p>
 <div class="content"><h3>模块面积<span class="value">20 分</span></h3>
 <p><strong>测量</strong>　把全部制造图形按真实层次变换到顶层，取最小水平外包矩形。面积为宽乘高。记录宽、高、面积，以及相对基准缩减的比例。</p>
@@ -355,7 +360,7 @@ article:last-child{break-after:auto}nav{display:none}
 <footer><span>SKY130A　/　实体版图几何质量</span><strong>03　/　09</strong></footer>
 </article>
 <article id="page-4">
-<div class="mast"><div class="brand"><span class="sigil"></span>SKY130　模拟版图试评</div><span>版本 0.5　/　匹配</span></div>
+<div class="mast"><div class="brand"><span class="sigil"></span>SKY130　模拟版图试评</div><span>版本 0.6　/　匹配</span></div>
 <div class="body"><header class="hero"><h2>器件匹配</h2><div class="points">25<b>分</b></div></header><p class="lead">评前确定配对、比例和允许的朝向，不得在看到结果后更换配对、镜像方向或删除最差一对。</p>
 <div class="content"><h3>器件排列<span class="value">10 分</span></h3>
 <p><strong>测量</strong>　位置符合率 = 位置和朝向都正确的单元数 ÷ 规定位置数。违反强制排列、单元尺寸或并联倍数要求，先判项目不合格。</p>
@@ -459,7 +464,7 @@ article:last-child{break-after:auto}nav{display:none}
 <footer><span>SKY130A　/　实体版图几何质量</span><strong>04　/　09</strong></footer>
 </article>
 <article id="page-5">
-<div class="mast"><div class="brand"><span class="sigil"></span>SKY130　模拟版图试评</div><span>版本 0.5　/　信号走线</span></div>
+<div class="mast"><div class="brand"><span class="sigil"></span>SKY130　模拟版图试评</div><span>版本 0.6　/　信号走线</span></div>
 <div class="body"><header class="hero"><h2>信号走线</h2><div class="points">35<b>分</b></div></header><p class="lead">逐网计分后加权平均。普通信号权重为 1，预定关键网权重为 2。电源和地另计。</p>
 <div class="content"><h3>绕行长度<span class="value">18 分</span></h3>
 <p><strong>测量</strong>　按网络和金属层合并重合中心线，共享主干只计一次。只扣除固定且不能改变的器件内部和引脚部分。没有必要新增走线的固定网由评审方在评前确认。</p>
@@ -532,7 +537,7 @@ article:last-child{break-after:auto}nav{display:none}
 <footer><span>SKY130A　/　实体版图几何质量</span><strong>05　/　09</strong></footer>
 </article>
 <article id="page-6">
-<div class="mast"><div class="brand"><span class="sigil"></span>SKY130　模拟版图试评</div><span>版本 0.5　/　供电</span></div>
+<div class="mast"><div class="brand"><span class="sigil"></span>SKY130　模拟版图试评</div><span>版本 0.6　/　供电</span></div>
 <div class="body"><header class="hero"><h2>供电</h2><div class="points">15<b>分</b></div></header><p class="lead">先从原理图确定每条电源、地线和负载行，再为每个供电域选定直连或网格方式。只有真正接通必要负载的金属和孔能计分。</p>
 <div class="content"><h3>供电覆盖<span class="value">9 分</span></h3>
 <p>同一供电域只能选一种方式。达标率 = 实测值 ÷ 同一位置的合法参考值，最高 100%。参考值必须大于 0。各域先单独算分，再等权平均。</p>
@@ -593,7 +598,7 @@ article:last-child{break-after:auto}nav{display:none}
 <footer><span>SKY130A　/　实体版图几何质量</span><strong>06　/　09</strong></footer>
 </article>
 <article id="page-7">
-<div class="mast"><div class="brand"><span class="sigil"></span>SKY130　模拟版图试评</div><span>版本 0.5　/　防止刷分</span></div>
+<div class="mast"><div class="brand"><span class="sigil"></span>SKY130　模拟版图试评</div><span>版本 0.6　/　防止刷分</span></div>
 <div class="body"><header class="hero"><h2>防止刷分与复算</h2></header><p class="lead">评审方事先锁定对象、参考版和容差，独立提取几何和工具报告。候选只提交设计。</p>
 <div class="content"><h3>固定比较条件</h3>
 <table class="t1"><colgroup><col style="width:24%"><col style="width:76%"></colgroup>
@@ -666,7 +671,7 @@ article:last-child{break-after:auto}nav{display:none}
 <footer><span>SKY130A　/　实体版图几何质量</span><strong>07　/　09</strong></footer>
 </article>
 <article id="page-8">
-<div class="mast"><div class="brand"><span class="sigil"></span>SKY130　模拟版图试评</div><span>版本 0.5　/　工艺口径</span></div>
+<div class="mast"><div class="brand"><span class="sigil"></span>SKY130　模拟版图试评</div><span>版本 0.6　/　工艺口径</span></div>
 <div class="body"><header class="hero"><h2>工艺与测量口径</h2></header><p class="lead">本项目每个坐标单位为 1 nm，制造网格为 5 nm。按整数坐标测量，不能事先舍入到网格。</p>
 <div class="content"><h3>层次与实物</h3>
 <table class="t1"><colgroup><col style="width:22%"><col style="width:78%"></colgroup>
@@ -737,7 +742,7 @@ article:last-child{break-after:auto}nav{display:none}
 <footer><span>SKY130A　/　实体版图几何质量</span><strong>08　/　09</strong></footer>
 </article>
 <article id="page-9">
-<div class="mast"><div class="brand"><span class="sigil"></span>SKY130　模拟版图试评</div><span>版本 0.5　/　评审接口</span></div>
+<div class="mast"><div class="brand"><span class="sigil"></span>SKY130　模拟版图试评</div><span>版本 0.6　/　评审接口</span></div>
 <div class="body"><header class="hero"><h2>评审输入与输出</h2></header><p class="lead">提交侧交付带真实端口的 GDS。评审方保管网表、规则、任务约束和合法参考，并独立提取测量值。</p>
 <div class="content"><h3>如何分工</h3>
 <table class="t1"><colgroup><col style="width:25%"><col style="width:39%"><col style="width:36%"></colgroup>
@@ -755,9 +760,9 @@ article:last-child{break-after:auto}nav{display:none}
 <td data-col="输出">设计规则标记、网表比对库、端口对应和运行回执</td>
 </tr>
 <tr>
-<td data-col="环节">证据核对</td>
-<td data-col="输入">同次运行的原生文件、评审方独立保存的回执摘要</td>
-<td data-col="输出">三项准入判定、错误原因及证据摘要</td>
+<td data-col="环节">后仿验证</td>
+<td data-col="输入">同版 PEX 网表、测试台、必测工况和规格限值</td>
+<td data-col="输出">外部后仿报告、逐项余量和评审方核准的结论</td>
 </tr>
 <tr>
 <td data-col="环节">项目检查</td>
@@ -782,7 +787,7 @@ article:last-child{break-after:auto}nav{display:none}
 <tbody>
 <tr>
 <td data-col="状态">不合格</td>
-<td data-col="判定">物理准入已确认失败，计零分。保留原生报告定位问题</td>
+<td data-col="判定">无有效 GDS 或任一必过项确认失败，计零分，不参与质量排名</td>
 </tr>
 <tr>
 <td data-col="状态">待核实</td>
@@ -790,7 +795,7 @@ article:last-child{break-after:auto}nav{display:none}
 </tr>
 <tr>
 <td data-col="状态">项目不合格</td>
-<td data-col="判定">物理准入通过，项目硬约束或保护项失败，不参与比较</td>
+<td data-col="判定">两项验证均通过，项目硬约束或保护项失败，不参与比较</td>
 </tr>
 <tr>
 <td data-col="状态">合格</td>
@@ -800,11 +805,11 @@ article:last-child{break-after:auto}nav{display:none}
 </table>
 <h3>当前使用边界</h3>
 <ul>
-<li>新 GDS 入口仅给出物理准入结果。仅有 DRC、LVS 通过记录时，质量总分仍为空。</li>
+<li>计分入口要求 gds、drc、lvs、postsim 全部通过。缺后仿结论时不得授予合格分。</li>
 <li>计分函数只能接收评审方的数据。评分表、截图和提交者自报的通过状态都不能替代实际测量。</li>
 <li>当前摆位参考变化可能使较长的线得分更高。固定各网参考后再比较，保留未经归一化的线长。</li>
 <li>单向层内没有直角转弯时，应另报逐端路径的方向变化。未经用途核验的填充不能减少不可复用空白。</li>
-<li>本版不含寄生提取、后仿、压降、电迁移与代工厂签核结论。权重和区间仍需独立样本校准。</li>
+<li>本版不自动运行 PEX 或后仿。评审方核验外部报告后录入结论。原理图仿真不能替代后仿。</li>
 </ul>
 <p><a href="https://github.com/Nova-Silicon/AnalogLayoutWorld/tree/312c3a02635de9b8c74eac00f784a164c1ddbe0b">原始任务与规则来源</a> · <a href="https://skywater-pdk.readthedocs.io/en/main/rules/layers.html">SKY130 层表</a></p></div></div>
 <footer><span>SKY130A　/　实体版图几何质量</span><strong>09　/　09</strong></footer>

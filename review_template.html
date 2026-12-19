@@ -36,9 +36,9 @@
   #scores td.category span{display:inline;margin-left:10px}
 }
 </style></head><body>
-<header><div class="wrap"><div class="bar"><div class="brand"><i class="mark"></i>模拟版图评审台 · 归档回放</div><div>SKY130　/　版本 0.5 <a class="manual" target="_blank" rel="noopener">评分细则 ↗</a></div></div>
+<header><div class="wrap"><div class="bar"><div class="brand"><i class="mark"></i>模拟版图评审台 · 归档回放</div><div>SKY130　/　版本 <span id="version"></span> <a class="manual" target="_blank" rel="noopener">评分细则 ↗</a></div></div>
 <nav><button class="on" data-page="home">评审结果</button><button data-page="issues">违规定位</button><button data-page="measures">量化评分</button><button data-page="nets">网络与匹配</button><button data-page="library">网表库 · 40</button><button data-page="proof">验证证据</button></nav></div></header>
-<main class="wrap"><div class="top"><div><div class="eyebrow">ANALOGLAYOUTWORLD &nbsp; / &nbsp; 33</div><h1>施密特触发器 <span class="mono">schmitt_trigger</span></h1></div>
+<main class="wrap"><div class="top"><div><div class="eyebrow">SKY130</div><h1>版图质量评审</h1></div>
 <div class="line"><button id="save">导出评审 JSON</button><button id="dut">下载原始网表</button></div></div>
 <section id="home" class="on"><div class="stats" id="stats"></div>
 <div class="panel"><div class="line"><h2>整体验收</h2><button data-page="issues" class="tiny">查看全部违规 ↗</button></div>
@@ -52,15 +52,16 @@
 <div class="panel"><h2>项目硬约束 · 逐项凭证</h2><p id="hardsummary" class="space dim"></p><div class="scroll" id="veto"></div></div></section>
 <section id="nets"><div class="panel"><h2>逐网金属与跳层</h2><div class="scroll" id="routes"></div><p id="parallel" class="strip"></p></div><div class="panel"><h2>两组比例器件</h2><div class="scroll" id="pairs"></div><p class="strip">A、B 对应各组按顺序列出的两个原理图实例。重复 ABA 仅用于本次交指诊断。局部 D 支路对齐无法抵消组内节距或边界环境问题。</p></div><div class="panel"><h2>供电接口</h2><div id="supplies" class="scroll"></div></div></section>
 <section id="library"><div class="panel"><div class="line"><h2 id="count">电路网表</h2><div class="line"><input class="search" id="search" placeholder="搜编号、名称、顶层或器件型号" aria-label="搜索网表"><select id="family" aria-label="器件筛选"><option value="">所有类型</option><option value="mos">仅 MOS</option><option value="res">含电阻</option><option value="cap">含电容</option><option value="bjt">含双极管</option></select></div></div>
-<p class="space dim">已核对上游原件。叶语句按层次调用展开，尚未乘 m。31 份 ADB 内容限非商业使用，详见各行许可和<a href="https://github.com/Nova-Silicon/AnalogLayoutWorld/blob/main/LICENSING.md">上游说明</a>。仅第 33 题已执行本轮评审。</p><div id="files" class="scroll"></div></div></section>
+<p class="space dim">已核对上游原件。叶语句按层次调用展开，尚未乘 m。31 份 ADB 内容限非商业使用，详见各行许可和<a href="https://github.com/Nova-Silicon/AnalogLayoutWorld/blob/main/LICENSING.md">上游说明</a>。本页清单用于核对输入。</p><div id="files" class="scroll"></div></div></section>
 <section id="proof"><div class="panel"><h2>输入与执行记录</h2><div id="source" class="scroll"></div><div id="details"></div></div></section>
-<footer>本次结果覆盖物理验证与几何诊断。未执行 PEX、后仿、EM 或 IR 签核。 &nbsp; <a href="https://github.com/Nova-Silicon/AnalogLayoutWorld">上游项目 ↗</a></footer></main>
+<footer>归档回放仅覆盖物理验证与几何诊断。后仿验证须另行通过。 &nbsp; <a href="https://github.com/Nova-Silicon/AnalogLayoutWorld">上游项目 ↗</a></footer></main>
 <script id="data" type="application/json">__DATA__</script>
 <script>
 const $=id=>document.getElementById(id),data=JSON.parse($('data').textContent),r=data.report,
 p=r.physical,a=r.area,net=r.routing.nets,S=r.summary,m=r.markers,c=r.continuity;
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const fmt=(n,d=3)=>n.toFixed(d);
+$('version').textContent=S.version.split('/').at(-1)
 const rulebook=URL.createObjectURL(new Blob([data.handbook],{type:'text/html;charset=UTF-8'}))
 document.querySelectorAll('a.manual').forEach(el=>el.href=rulebook)
 function table(id,cols,rows){$(id).innerHTML='<table><thead><tr>'+cols.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td class="'+(String(x).includes('<small>')?'wraptext':'')+'">'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
@@ -68,7 +69,7 @@ function openPage(id){document.querySelectorAll("section").forEach(e=>e.classLis
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>openPage(b.dataset.page))
 function download(name,contents){const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([contents]));el.download=name;el.click();setTimeout(()=>URL.revokeObjectURL(el.href),1000)}
 function netfile(t,file){download(t.task_id+'_'+file,Uint8Array.from(atob(t.files[file].bytes),ch=>ch.charCodeAt(0)))}
-$('save').onclick=()=>download('schmitt_review.json',JSON.stringify(r,null,2));$('dut').onclick=()=>netfile(data.cases.find(t=>t.number==33),'circuit.spice')
+$('save').onclick=()=>download('layout_review.json',JSON.stringify(r,null,2));$('dut').onclick=()=>netfile(data.cases.find(t=>t.task_id===r.task),'circuit.spice')
 const lvsCount=p.lvs.pin_pairs.filter(x=>x.status==='Match').length, pass=p.lvs.matches
 $('stats').innerHTML=[['正式结果',S.status+' · '+(S.score??'—')+' / '+S.maximum,S.rankable?'允许同题比较':'不进入合格排名',S.rankable?'good':'bad'],['DRC 违规',m.length+' 处',Object.keys(p.drc.categories).length+' 项规则 · '+r.drc_categories+' 个报告类别',m.length?'bad':'good'],['LVS 端口',lvsCount+' / 4',p.lvs.layout_devices+' 组等效器件 · '+(pass?'匹配':'异常'),pass?'good':'bad'],['PO/OD 利用率',fmt(a.percent)+'%',fmt(a.margin_pp)+' 个百分点 · 下限 '+a.floor*100+'%',a.margin_pp<0?'bad':'good']].map(v=>'<div class="stat"><span>'+v[0]+'</span><strong class="'+v[3]+'">'+v[1]+'</strong><span>'+v[2]+'</span></div>').join('')
 for(const gap of [...new Set(m.map(v=>v.gap_um))].sort((a,b)=>a-b))$('gap').add(new Option(fmt(gap,2)+' µm',gap))
@@ -84,6 +85,7 @@ table('checks',['阶段','实测','判据','结果'],[
 ['过孔回读',r.via.matching_faces+' 个包围 · '+r.via.matching_cuts+' 个孔','实物与计划逐点相符',verdict(r.via.status==='PASS')],
 ['KLayout DRC',m.length+' 处 · 最坏差 '+Math.round(-1000*Math.min(...m.map(v=>v.margin_um)))+' nm','0 处',verdict(p.drc.matches)],
 ['KLayout LVS',lvsCount+' 对端口 · '+p.lvs.extraction_diagnostics.length+' 条提取诊断','网表及端口一致',verdict(pass)],
+['后仿验证','归档未提供后仿结论','同版 PEX，全部必测工况及规格达标','<span class="flag miss">待核实</span>'],
 ['项目面积',fmt(a.union_um2,4)+' / '+fmt(a.bbox_um2)+' µm²','多隔离域下限 '+a.floor*100+'%',verdict(a.margin_pp>=0)],
 ['项目供电',Object.values(r.power).reduce((s,v)=>s+v.rails,0)+' / 2 条 M4 带 · 0 / 2 完整栈','本次采用直连供电要求',verdict(r.hard.supply==='PASS')],
 ['视觉与参考','视觉记录 PENDING · 合法信号参考 0 / 3','未核实项不进入排名','<span class="flag miss">待核实</span>']])
@@ -117,7 +119,7 @@ $('scores').innerHTML='<table><colgroup>'+[10,13,7,25,36,9].map(w=>'<col style="
 '</colgroup><thead><tr><th>类别</th><th>评分项</th><th class="num">满分</th><th>本次实测</th><th>计分方法与依据</th><th class="num">试算分</th></tr></thead><tbody>'+scoreRows+'</tbody></table>'
 $('ready').textContent=r.metrics.length+' 项都有测量记录，'+r.coverage.formula_trials+' 项可试算，'+S.missing.length+' 项缺少参考或约束。试算分仅供定位，不相加。'
 const total=r.coverage.project_checks
-$('hardsummary').textContent='通过 '+total.PASS+' 项，失败 '+total.FAIL+' 项，证据不足 '+total.UNVERIFIED+' 项，待审 '+total.PENDING+' 项。正式结果还受 GDS、DRC 和 LVS 三项限制。'
+$('hardsummary').textContent='通过 '+total.PASS+' 项，失败 '+total.FAIL+' 项，证据不足 '+total.UNVERIFIED+' 项，待审 '+total.PENDING+' 项。物理验证和后仿验证均为必过项，均不占质量分。'
 table('veto',['项目','本次实测','判据与缺口','状态'],r.checkpoints.map(t=>[t.label,esc(t.value)+'<small></small>',esc(t.criterion)+'<small></small>',t.status==='PASS'||t.status==='FAIL'?verdict(t.status==='PASS'):'<span class="flag miss">'+(t.status==='PENDING'?'待审':'待核实')+'</span>']))
 table('routes',['网络','角色','M2 / µm','M3 / µm','去重总长 / µm','金属载体','跳层位置','cuts','重合 / µm'],Object.entries(net).map(([n,v])=>[n,n.startsWith('dv')?'供电':'关键',fmt(v.met2_um),fmt(v.met3_um),fmt(v.length_um),v.carriers,v.via_sites,v.cuts,v.duplicate_um]))
 $('parallel').textContent='in 与 m、out 的同层平行净距 ≤ 1 µm 时，去重暴露 '+r.routing.parallel_um+' µm，最长连续段 '+r.routing.longest_parallel_um+' µm。该几何量不推断电容。'
